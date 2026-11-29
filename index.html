@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TSP · The Speaking Partners</title>
+<meta name="theme-color" content="#FFC400">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TSP"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* TSP — The Speaking Partners. Brand: vibrant yellow #FFC400, orange #FF6A13, green #17A34A, black #111, white
+   VOICE: warm, playful coach — clear and calm for adult learners
+   IDEA: a teacher's marked notebook with a red pen and wax seals
+   PICTURE: the seal ladder (bronze, silver, gold) is the reward object
+   COLOUR and TYPE: white paper, deep teal ink, coral red-pen accent; Nunito + Noto Naskh Arabic
+   LAYOUT: one column, big tap targets, session chips, tabs for the 3 assignment parts */
+:root{--bg:#fff;--card:#f5f3ee;--ink:#111;--mute:#5b5b5b;--line:#e2ddd2;--teal:#138a3e;--coral:#e85d00;--yellow:#FFC400;--orange:#FF6A13;--red:#d92d20;--ok:#12805c;--bronze:#b8733a;--silver:#8d99a3;--gold:#dfa200}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--card:#1d1d1d;--ink:#f2f2f2;--mute:#a8a8a8;--line:#333;--teal:#3fcf6e;--coral:#ff8a3d;--ok:#4ade80;--red:#ff6b5e}}
+:root[data-theme=dark]{--bg:#121212;--card:#1d1d1d;--ink:#f2f2f2;--mute:#a8a8a8;--line:#333;--teal:#3fcf6e;--coral:#ff8a3d;--ok:#4ade80;--red:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(4vw,16px);max-width:900px;margin:0 auto}
+h1,h2,h3{line-height:1.1;margin:.2em 0 .4em}h1{font-size:clamp(30px,6vw,42px);font-weight:900}h2{font-size:24px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--card);font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.big{background:var(--teal);color:#fff;padding:10px 20px}
+.ghost{background:transparent;border:2px solid var(--line)}
+.ghost.live{border-color:var(--coral);color:var(--coral)}
+.icon{min-height:36px;padding:2px 8px;background:transparent}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row input,.row select{width:auto;flex:1 1 180px}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;background:var(--yellow);color:#111;box-shadow:0 0 0 100vmax var(--yellow);clip-path:inset(0 -100vmax);border-bottom:6px solid var(--orange);padding-top:max(18px,env(safe-area-inset-top))}
+.top .hi{color:#111}.top .ghost{border-color:#111;color:#111}.top .slot{border-color:#111;color:#111}.top .slot.on{background:#111;color:var(--yellow)}.top .ladder small{color:#111}.top .big{background:#111;color:var(--yellow)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}.brand img{width:48px;height:48px;border-radius:12px;border:2px solid #111}.brand b{font-weight:900;letter-spacing:.02em}.brand small{display:block;font-weight:700;font-size:13px}
+.hi{margin:0;color:var(--coral);font-weight:800}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;border:2px dashed var(--line);color:var(--mute)}
+.slot.on{background:var(--gold);border:0;color:#fff}.ladder small{width:100%;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.chip{flex:none;border:2px solid var(--line);background:transparent}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sealbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;margin-top:6px}
+.seals{display:flex;gap:14px}
+.seal{display:grid;justify-items:center;text-align:center;color:var(--line);font-size:14px}.seal svg{width:56px;height:56px}.seal b{color:var(--mute)}.seal small{color:var(--mute)}
+.seal.got.bronze{color:var(--bronze)}.seal.got.silver{color:var(--silver)}.seal.got.gold{color:var(--gold)}.seal.got b{color:var(--ink)}
+.claim p{margin:0;max-width:30ch}
+button.bronze{background:linear-gradient(135deg,#9a5a26,#d8955a);color:#fff}button.silver{background:linear-gradient(135deg,#5f6d78,#aab6bf);color:#fff}button.gold{background:linear-gradient(135deg,#c78f00,#f5c842);color:#1b1300}
+.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:0;border-bottom:2px solid var(--line)}
+.tab{flex:none;background:transparent;border-radius:12px 12px 0 0;color:var(--mute)}.tab.on{background:var(--card);color:var(--ink)}
+.lead{color:var(--mute)}
+.bar{height:10px;background:var(--card);border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.cards{list-style:none;padding:0;display:grid;gap:12px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;border-left:6px solid var(--line)}.card.ok{border-left-color:var(--ok)}
+.ar{font-family:'Noto Naskh Arabic',serif;font-size:21px;margin:0 0 6px}
+.ans{font-weight:800;color:var(--teal);margin:8px 0}
+.heard{font-size:15px;color:var(--mute)}
+.okbtn{background:var(--ok);color:#fff;margin-top:6px}.okline{color:var(--ok);font-weight:800;margin:8px 0}
+.type{margin-top:4px}
+.reading{font-size:19px;line-height:1.9;background:var(--card);border-radius:16px;padding:18px 20px}
+.w{border-radius:6px;cursor:pointer}.w:hover{background:color-mix(in srgb,var(--teal) 15%,transparent)}
+.picking .w{outline:1px dashed var(--line)}
+.snail{position:relative;display:inline-block;font-size:26px;animation:wiggle 2.4s ease-in-out infinite}
+.bubble{position:absolute;left:50%;bottom:110%;transform:translateX(-50%);width:max-content;max-width:220px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.3;padding:6px 10px;border-radius:12px;font-weight:700}
+@keyframes wiggle{50%{transform:translateX(4px) rotate(-4deg)}}
+.welcome{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.games{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.rec{color:var(--mute)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sentence{font-size:20px;display:flex;flex-wrap:wrap;gap:6px}
+.tok{background:var(--card);border:2px solid var(--line)}.tok.miss{opacity:.5;animation:shake .3s}.tok.hit{color:var(--red);text-decoration:line-through 3px;border-color:var(--red)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fix{background:var(--card);border-radius:14px;padding:12px 16px;margin:12px 0}.fix b{color:var(--ok)}
+.pat{font-weight:800;color:var(--teal)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:12px 0}
+.opt{border:2px solid var(--line);background:transparent;font-size:18px}.opt.no{opacity:.4;text-decoration:line-through}.opt.yes{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--coral)}
+.say{font-weight:900;letter-spacing:.02em;color:var(--coral)}
+.prompt{font-size:20px}
+.end{text-align:center;padding:20px 0}.end .score{font-size:56px;font-weight:900;color:var(--teal);margin:0}
+.notes{padding-left:20px}.notes li{margin-bottom:14px}.notes p{margin:2px 0}s{color:var(--red)}
+.panel{background:var(--card);border-radius:18px;padding:16px 18px;margin:14px 0}
+.hint{font-size:14px;color:var(--mute)}
+.badge{font-size:13px;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--line)}.badge.current{background:var(--teal);color:#fff}.badge.finished{background:var(--ok);color:#fff}
+.rlist{list-style:none;padding:0}.rlist li{border-bottom:1px solid var(--line);padding:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:22px;padding:22px;max-width:460px;width:100%;max-height:85vh;overflow:auto;text-align:center}
+.sealpop{width:130px;height:130px;margin:0 auto;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}.sealpop svg{width:100%;height:100%}
+.sealpop.bronze{color:var(--bronze)}.sealpop.silver{color:var(--silver)}.sealpop.gold{color:var(--gold)}
+@keyframes pop{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+.kicker{color:var(--coral);font-weight:900;margin:6px 0 0}.fact{font-size:19px;font-weight:700}
+.factlist{text-align:left;padding-left:20px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;z-index:10;max-width:92vw}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:11;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.wa{background:rgba(37,211,102,.14);border-left:6px solid #25d366;border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:700}.caret{color:var(--red);font-weight:900}.need{color:var(--mute)}
+.reply{font-weight:800;margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(15,118,110,.12)}.reply.again{background:rgba(255,107,74,.16)}
+.reading{background:#fff!important;color:#1b1b1b!important}.reading .hd{font-weight:800}
+.reading .w:not(.today){opacity:.38}.reading.all .w{opacity:1}
+.w.now{background:#ffd166!important;color:#111!important;opacity:1!important;box-shadow:0 0 0 3px #ffd166}
+.steps{padding-left:0;list-style:none;counter-reset:st;display:grid;gap:10px}.step{background:var(--card);border-radius:14px;padding:12px 14px 12px 52px;position:relative;counter-increment:st}
+.step::before{content:counter(st);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:900}
+.step p{margin:2px 0}.pill{border:2px dashed var(--line);border-radius:20px;padding:4px 12px;font-weight:800;font-size:15px}.pill.on{border:2px solid var(--ok);color:var(--ok)}
+.rrow{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;list-style:none}.mbox.wide{max-width:640px;text-align:left}
+.demo button{color:#fff;text-decoration:underline;background:transparent;min-height:32px;padding:2px 6px}
+.demo{background:#111;color:#fff;text-align:center;font-size:14px;font-weight:800;padding:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:800}}
+</style>
+</head>
+<body>
+<script type="application/json" id="boot"><?!= params ?></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seal" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-dasharray="3 2.2"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><polygon fill="#fff" fill-opacity=".9" points="20,13.5 21.6,18 26.3,18 22.5,20.8 23.9,25.3 20,22.5 16.1,25.3 17.5,20.8 13.7,18 18.4,18"/></symbol></svg>
+<div id="app"><p class="band">Loading…</p></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+{
+/* Only if you host this page OUTSIDE Google (e.g. GitHub Pages): paste your web app URL here. */
+const API_URL = (window.TSP_API && /^https:\/\/script\.google/.test(window.TSP_API)) ? window.TSP_API : '';
+const NEEDS_CONFIG = typeof window.TSP_API === 'string' && !API_URL;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+const now = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+
+const P = (() => { let o = {}; try { o = JSON.parse($('#boot').textContent); } catch (e) {} const q = new URLSearchParams(location.search); o.s = o.s || q.get('s') || ''; o.t = o.t || q.get('t') || ''; return o; })();
+const MODE = (window.google && google.script && google.script.run) ? 'gas' : (API_URL ? 'web' : 'demo');
+if (MODE === 'web') { try { if (P.s || P.t) localStorage.setItem('tsp_who', JSON.stringify({ s: P.s, t: P.t })); else { const w = JSON.parse(localStorage.getItem('tsp_who') || '{}'); P.s = w.s || ''; P.t = w.t || ''; } } catch (e) {} }
+if (MODE === 'demo' && !P.s && !P.t) P.s = 'demo-student';
+if (MODE === 'web' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const FACTS = [
+  'Saying a new word out loud helps you remember it better than reading it silently. Psychologists call this the production effect.',
+  'Testing yourself, like in these games, helps your memory more than reading your notes again. This is called the testing effect.',
+  'Practising a little on different days works better than practising a lot on one day. This is called the spacing effect.',
+  'Sleep helps your brain save what you learned during the day. A good night after a lesson is part of studying!',
+  'Most people think others notice them much more than they really do. Psychologists call this the spotlight effect.',
+  'Your voice sounds strange on a recording because you usually hear it through the bones of your head too.',
+  'Your brain can hear your own name even in a noisy room. This is called the cocktail party effect.',
+  'In a list, people usually remember the first and last items best. This is called the serial position effect.',
+  'We often start to like things just because we see them many times. This is called the mere-exposure effect.',
+  'Strong feelings help the brain store memories. That is why embarrassing moments are so hard to forget.',
+  'Your brain keeps changing all your life. Learning a language builds new connections at any age.',
+  'When you explain something to another person, you understand it better yourself.',
+  'Your brain is only about 2% of your body weight, but it uses about 20% of your energy.',
+  'The "word on the tip of my tongue" feeling is very common. Many people have it about once a week.',
+  'Babies can hear the sounds of every language. By about their first birthday, they get better at their own language\'s sounds.',
+  'When you smile at someone, they often smile back without thinking about it.',
+  'Doing two things at once usually means switching quickly between them, and every switch costs you time.',
+  'The words you hear most often are the fastest for your brain to find when you speak.',
+  'Making a mistake and then seeing the correction can help you remember the right answer better.',
+  'Laughing together is one of the fastest ways people feel closer to each other.',
+  'Most people can recognise thousands of faces. One study found that people know about 5,000 faces.',
+  'Some studies found that people make calmer, more careful decisions when they think in a second language.',
+  'Reading out loud uses your eyes, mouth and ears together, so the words get more chances to stick.',
+  'Small wins make people want to keep going. Every seal you collect is a small win for your brain!'
+];
+const SNAIL = [
+  "Shell-ter stop! I'll wait right here.",
+  "I'm a snail. Trust me, I'm not going anywhere.",
+  "Nap time. Wake me up when you come back.",
+  "Your voice took a coffee break here.",
+  "I moved 0 cm while you read. New record!",
+  "Slow and steady wins the reading race.",
+  "Parking here. No ticket, please.",
+  "I'll guard this word with my life. Well, with my shell."
+];
+const SEALS = [{ id: 'bronze', name: 'Bronze' }, { id: 'silver', name: 'Silver' }, { id: 'gold', name: 'Gold' }];
+const PART = ['say', 'read', 'games'];
+
+/* ---------- sample data (demo + "Add sample session" button) ---------- */
+const DEMO_SESSION = {
+  session: 1, date: '2026-11-28',
+  grammar: [
+    { wrong: 'I am agree with you.', right: 'I agree with you.', type: 'verb forms', options: ['I agree to you.', 'I am agreeing you.'], rule: '"Agree" is a verb, so we do not use "am" before it.', pattern: 'Subject + agree + with + someone', ar: 'أنا أتفق مع رأي أختي في هذا الموضوع.', ar_en: "I agree with my sister's opinion on this topic." },
+    { wrong: 'She is married with a doctor.', right: 'She is married to a doctor.', type: 'prepositions', options: ['She is married from a doctor.', 'She is married at a doctor.'], rule: 'We say "married to" a person, not "married with".', pattern: 'be married to + person', ar: 'ابن عمي متزوج من مهندسة تعمل في دبي.', ar_en: 'My cousin is married to an engineer who works in Dubai.' },
+    { wrong: 'I have been living here since five years.', right: 'I have been living here for five years.', type: 'prepositions', options: ['I have been living here from five years.', 'I have been living here since five years ago.'], rule: 'Use "for" with a length of time and "since" with a starting point.', pattern: 'for + period / since + starting point', ar: 'أدرس اللغة الإنجليزية منذ ثلاث سنوات.', ar_en: 'I have been studying English for three years.' },
+    { wrong: 'People is afraid of change.', right: 'People are afraid of change.', type: 'subject-verb agreement', options: ['People was afraid of change.', 'People is being afraid of change.'], rule: '"People" is plural, so it takes a plural verb.', pattern: 'people + are / were / have', ar: 'الناس في مدينتي يحبون الاستيقاظ مبكرًا.', ar_en: 'People in my city like waking up early.' },
+    { wrong: 'He explained me the problem.', right: 'He explained the problem to me.', type: 'word order', options: ['He explained me about the problem.', 'He explained the problem me.'], rule: 'After "explain", put the thing first, then "to" + the person.', pattern: 'explain + something + to + someone', ar: 'شرح المدير الخطة الجديدة للموظفين.', ar_en: 'The manager explained the new plan to the employees.' }
+  ],
+  vocab: [
+    { word: 'resilience', pos: '(noun)', say: 'ri-ZIL-yuhns', meaning: 'the ability to recover after a hard time', en: 'Her resilience helped her start again after she lost her job.', ar: 'المرونة النفسية تساعدنا على تجاوز الأوقات الصعبة.', ar_en: 'Resilience helps us get through difficult times.' },
+    { word: 'overthink', pos: '(verb)', say: 'oh-ver-THINK', meaning: 'to think about something too much', en: 'I tend to overthink small decisions, like what to order.', ar: 'أنا أفرط في التفكير قبل اتخاذ أي قرار مهم.', ar_en: 'I overthink before making any important decision.' },
+    { word: 'boundaries', pos: '(noun)', say: 'BOWN-dreez', meaning: 'limits you set to protect your time and feelings', en: 'It is healthy to set clear boundaries with your coworkers.', ar: 'من المهم أن نضع حدودًا واضحة في العمل.', ar_en: 'It is important to set clear boundaries at work.' },
+    { word: 'take something for granted', pos: '(phrase)', say: 'tayk SUM-thing fer GRAN-tid', meaning: 'to not value something because you always have it', en: 'We often take our families for granted.', ar: 'كثير من الناس لا يقدّرون صحتهم حتى يمرضوا.', ar_en: 'Many people take their health for granted until they get sick.' }
+  ],
+  mine: 'Use "married to" or "for + a period of time" in a sentence about someone in your family.',
+  pron: [
+    { word: 'comfortable', say: 'KUMF-ter-bul' },
+    { word: 'vegetable', say: 'VEJ-tuh-bul' },
+    { word: 'determine', say: 'dih-TUR-min' },
+    { word: 'colleague', say: 'KAH-leeg' }
+  ]
+};
+const DEMO_READING = { title: 'Why Do We Remember Embarrassing Moments? (sample text)', text:
+`Have you ever lain awake at night remembering something **silly** you said years ago? Maybe you waved at someone who was waving at another person. Maybe you called your teacher "Mum". You are not alone. Almost everyone has a small collection of these moments, and they seem to stay with us much longer than happy ones.
+
+Scientists say the reason is {c0392b|emotion}. When we feel something strongly, like shame or fear, our brain marks the moment as important. It is a little like putting a {c0392b|red sticker} on a file. Later, the brain finds that file very quickly, even when we do not want it.
+
+There is good news, too. Most people around us forget our embarrassing moments very fast, because they are busy thinking about their own. Psychologists call this the __spotlight effect__: we feel that a bright light is on us, but in reality, almost nobody is watching.
+
+So the next time an old memory makes you want to hide, try a simple trick. Ask yourself, "Would anyone else remember this?" The answer is usually no. And if you can laugh about it, the memory often loses some of its power.` };
+
+/* ---------- demo mock (no Google needed) ---------- */
+const DB = { students: [{ id: 'demo-student', name: 'Demo Student' }], sessions: [], progress: [], readings: [] };
+const mockData = id => { const st = DB.students.find(x => x.id === id); if (!st) throw new Error('Student link not found'); const all = DB.readings.filter(x => x.student === id); return { student: st, sessions: DB.sessions.filter(x => x.student === id).map(x => JSON.parse(JSON.stringify(x.data))).sort((a, b) => b.session - a.session), progress: DB.progress.filter(x => x.student === id).map(x => Object.assign({}, x)), readings: all.filter(r => r.status === 'current').map(r => Object.assign({}, r)), allReadings: all.map(r => Object.assign({}, r)) }; };
+const MOCK = {
+  boot: p => mockData(p.s),
+  reply: p => { DB.progress.push({ student: p.s, session: Number(p.session), kind: 'reply', key: String(p.key), value: String(p.value), time: now() }); return { ok: true }; },
+  log: p => { if (p.kind === 'reply') throw new Error('Not allowed'); DB.progress.push({ student: p.s, session: Number(p.session), kind: p.kind, key: String(p.key), value: String(p.value), time: now() }); return { ok: true }; },
+  bookmark: p => { const r = DB.readings.find(x => x.id === p.id); r.bookmark = Number(p.index); r.bookmarkTime = now(); return { ok: true }; },
+  tboot: () => ({ base: '', students: DB.students.map(x => Object.assign({}, x)) }),
+  tstudent: p => mockData(p.s),
+  addStudent: p => { const name = String(p.name || '').trim(); if (!name) throw new Error('Please type a name'); const s = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.random().toString(36).slice(2, 7), name }; DB.students.push(s); return s; },
+  saveSession: p => { const d = typeof p.json === 'string' ? JSON.parse(p.json) : JSON.parse(JSON.stringify(p.json)); checkSession(d); d.session = Number(d.session); DB.sessions = DB.sessions.filter(x => !(x.student === p.s && x.data.session === d.session)); DB.sessions.push({ student: p.s, data: d }); return { ok: true, session: d.session }; },
+  addReading: p => { if (!String(p.text || '').trim()) throw new Error('The text is empty'); DB.readings.forEach(r => { if (r.student === p.s && r.status === 'current') r.status = 'paused'; }); const r = { id: Math.random().toString(36).slice(2, 10), student: p.s, title: p.title || 'Untitled', text: p.text, status: 'current', bookmark: -1, bookmarkTime: '' }; DB.readings.push(r); return { id: r.id }; },
+  setReading: p => { if (p.status === 'current') DB.readings.forEach(r => { if (r.student === p.s && r.status === 'current') r.status = 'paused'; }); DB.readings.find(r => r.id === p.id).status = p.status; return { ok: true }; }
+};
+function md2fmt(t) { return JSON.stringify({ fmt: 1, p: String(t).split(/\n\s*\n/).map(par => ({ r: par.split(/(\*\*[^*]+\*\*|__[^_]+__|\{[0-9a-f]{6}\|[^}]+\})/i).filter(Boolean).map(x => { let m; if ((m = x.match(/^\*\*(.+)\*\*$/))) return { t: m[1], b: 1 }; if ((m = x.match(/^__(.+)__$/))) return { t: m[1], u: 1 }; if ((m = x.match(/^\{([0-9a-f]{6})\|(.+)\}$/i))) return { t: m[2], c: m[1], b: 1 }; return { t: x }; }) })) }); }
+if (MODE === 'demo') { MOCK.saveSession({ s: 'demo-student', json: DEMO_SESSION }); MOCK.addReading({ s: 'demo-student', title: DEMO_READING.title, text: md2fmt(DEMO_READING.text) }); }
+
+function checkSession(d) {
+  if (!d || typeof d !== 'object') throw new Error('Session code is not valid');
+  if (!Number(d.session)) throw new Error('Session code needs a "session" number');
+  ['grammar', 'vocab', 'pron'].forEach(k => { if (d[k] !== undefined && !Array.isArray(d[k])) throw new Error('"' + k + '" must be a list'); });
+}
+
+function api(action, p) {
+  p = Object.assign({}, p); if (P.t) p.t = P.t;
+  if (MODE === 'gas') return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e instanceof Error ? e : new Error(String(e && e.message || e)))).api(action, p));
+  if (MODE === 'web') return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, p }) }).then(r => r.json()).then(d => { if (d && d.error) throw new Error(d.error); return d; });
+  return new Promise((res, rej) => setTimeout(() => { try { res(MOCK[action](p)); } catch (e) { rej(e); } }, 120));
+}
+
+/* ---------- helpers ---------- */
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200); }
+function fatal(m) { $('#app').innerHTML = `<div class="band"><h1>Oops!</h1><p>${esc(m)}</p></div>`; }
+function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; }
+function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
+function speak(t) { try { const u = new SpeechSynthesisUtterance(String(t)); u.lang = 'en-US'; const v = speechSynthesis.getVoices().find(v => v.lang === 'en-US' || v.lang === 'en_US'); if (v) u.voice = v; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast('Sound is not available on this device.'); } }
+const spk = t => `<button class="icon" data-act="speak" data-text="${esc(t)}" aria-label="Listen">🔊</button>`;
+function fmtDate(d) { const x = new Date(String(d).slice(0, 10) + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+function confetti() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const c = ['#ff6b4a', '#dfa200', '#0f766e', '#b8733a', '#8d99a3']; for (let i = 0; i < 40; i++) { const s = document.createElement('i'); s.className = 'conf'; s.style.left = Math.random() * 100 + 'vw'; s.style.background = c[i % 5]; s.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 2600); } }
+
+/* ---------- session logic (shared by student + teacher) ---------- */
+const mineOf = s => { const m = s.mine; if (m) return typeof m === 'string' ? m : (m.prompt || ''); const g = (s.grammar || []).find(x => x.pattern); if (g) return `Make your own sentence about your life using this pattern: ${g.pattern}`; const v = (s.vocab || [])[0]; return v ? `Make your own sentence about your life using "${v.word}".` : ''; };
+const sayItems = s => { const a = [...(s.grammar || []).map((g, i) => ({ id: 'g' + i, ar: g.ar, en: g.ar_en })), ...(s.vocab || []).map((v, i) => ({ id: 'v' + i, ar: v.ar, en: v.ar_en }))].filter(x => x.ar); const m = mineOf(s); if (m) a.push({ id: 'm', mine: true, prompt: m }); return a; };
+const repsOf = (prog, n) => { const m = {}; prog.forEach(x => { if (Number(x.session) === n && x.kind === 'readrep') m[x.key] = Number(x.value) || 0; }); return m; };
+function replyOf(prog, n, key) { let r = null, idx = -1; prog.forEach((x, i) => { if (x.kind === 'reply' && Number(x.session) === n && x.key === key) { try { r = JSON.parse(x.value); } catch (e) { r = { v: '', note: String(x.value) }; } idx = i; } }); if (!r) return null; r.after = prog.some((x, i) => i > idx && Number(x.session) === n && x.key === key && x.kind === 'say'); return r; }
+function replyHTML(r, again) { if (!r || (!r.v && !r.note)) return ''; const head = r.v === 'good' ? '👍 Teacher: Good job!' : r.v === 'again' ? (r.after ? '🔁 Teacher asked you to try again — done ✓' : '🔁 Teacher: ' + (again || 'Say it again')) : '💬 Teacher:'; return `<p class="reply ${r.v === 'again' && !r.after ? 'again' : ''}">${head}${r.note ? ' — ' + esc(r.note) : ''}</p>`; }
+function stressOpts(say) {
+  const parts = String(say).split(/([-\s]+)/);
+  const syl = parts.map((p, i) => (!p || /^[-\s]+$/.test(p)) ? -1 : i).filter(i => i >= 0);
+  const caps = syl.filter(i => /[A-Z]/.test(parts[i]) && parts[i] === parts[i].toUpperCase());
+  if (syl.length < 2 || caps.length !== 1) return null;
+  const mk = j => parts.map((p, i) => syl.includes(i) ? (i === j ? p.toUpperCase() : p.toLowerCase()) : p).join('');
+  return { right: mk(caps[0]), opts: shuffle([caps[0], ...shuffle(syl.filter(i => i !== caps[0])).slice(0, 3)]).map(mk) };
+}
+const stressItems = s => [...(s.vocab || []), ...(s.pron || [])].filter(x => x.say).map(x => ({ word: x.word, say: x.say, st: stressOpts(x.say) }));
+const GAMES = [
+  { id: 'redpen', name: 'Red Pen Editor', desc: 'Find the mistake in each sentence, then see the correction.', max: s => (s.grammar || []).length * 2 },
+  { id: 'bestword', name: 'Best Word', desc: 'Choose the best word or phrase for each sentence.', max: s => (s.vocab || []).length },
+  { id: 'stress', name: 'Stress Check', desc: 'Listen, then find the STRESSED part of each word.', max: s => stressItems(s).length }
+];
+function status(s, prog) {
+  const mine = prog.filter(x => Number(x.session) === s.session);
+  const said = new Set(mine.filter(x => x.kind === 'say').map(x => x.key));
+  const items = sayItems(s);
+  const best = {};
+  mine.filter(x => x.kind === 'game').forEach(x => { best[x.key] = Math.max(best[x.key] ?? -1, Number(x.value) || 0); });
+  const done = {
+    say: items.every(i => said.has(i.id)),
+    read: mine.some(x => x.kind === 'read'),
+    games: GAMES.every(g => !g.max(s) || best[g.id] !== undefined)
+  };
+  const seals = new Set(mine.filter(x => x.kind === 'seal').map(x => x.key));
+  return { said, items, best, done, seals, parts: PART.filter(k => done[k]).length };
+}
+
+/* ======================= STUDENT ======================= */
+let D = null, CUR = null, TAB = 'notes', GAME = null, SNAILMODE = false, SR = !!(window.SpeechRecognition || window.webkitSpeechRecognition), MIC = !!(navigator.mediaDevices && window.MediaRecorder), recNow = null, FORCE_MIC = MODE === 'demo';
+const SAY = {};
+const sayState = id => SAY[CUR + ':' + id] || (SAY[CUR + ':' + id] = { att: [], locked: 0, revealed: false, wrong: false, typed: '', heard: '' });
+async function detectMic() {
+  if (!MIC) return false;
+  try { if (document.featurePolicy && !document.featurePolicy.allowsFeature('microphone')) return false; } catch (e) {}
+  try { const q = await navigator.permissions.query({ name: 'microphone' }); if (q.state === 'denied') return false; } catch (e) {}
+  return true;
+}
+const clips = {};
+const sess = () => D && D.sessions.find(x => x.session === CUR);
+const factCount = () => D.progress.filter(x => x.kind === 'seal').length;
+
+async function startStudent() {
+  if (!(MODE === 'demo' && FORCE_MIC)) { MIC = await detectMic(); if (!MIC) SR = false; }
+  try { D = await api('boot', { s: P.s }); } catch (e) { return fatal(e.message); }
+  CUR = D.sessions.length ? D.sessions[0].session : null;
+  renderStudent();
+}
+function renderStudent() {
+  const s = sess();
+  const golds = D.progress.filter(x => x.kind === 'seal' && x.key === 'gold').length;
+  const filled = golds && golds % 8 === 0 ? 8 : golds % 8;
+  const dueN = D.sessions.length ? reviewPool().filter(x => x.due).length : 0;
+  $('#app').innerHTML = (MODE === 'demo' ? `<div class="demo">Demo — nothing is saved. Show: <button data-act="demo-mic" data-v="1">${FORCE_MIC ? '●' : '○'} Microphone version</button> <button data-act="demo-mic" data-v="0">${FORCE_MIC ? '○' : '●'} WhatsApp version</button> · <button data-act="demo-teacher">Teacher desk</button></div>` : '') + `
+  <header class="top band"><div><div class="brand"><img src="data:image/png;base64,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" alt="TSP logo"><div><b>TSP</b><small>The Speaking Partners</small></div></div><p class="hi">Hi, ${esc(D.student.name)}!</p><h1>Your speaking hub</h1></div>
+   <div><div class="ladder" aria-label="Gold seals">${Array.from({ length: 8 }, (_, i) => `<span class="slot ${i < filled ? 'on' : ''}">${i + 1}</span>`).join('')}<small>${filled}/8 gold seals · progress report after 8 sessions</small></div>
+   <div class="row">${D.sessions.length ? `<button class="big" data-act="review">🔁 Review${dueN ? ` (${dueN} due)` : ''}</button>` : ''}<button class="ghost" data-act="facts">My facts (${Math.min(factCount(), FACTS.length)})</button></div></div></header>
+  <nav class="chips band">${D.sessions.map(x => `<button class="chip ${x.session === CUR ? 'on' : ''}" data-act="pick" data-n="${esc(x.session)}">Session ${esc(x.session)}${x.date ? ' · ' + esc(fmtDate(x.date)) : ''}</button>`).join('') || '<p>No sessions yet. Your teacher will add your first one soon.</p>'}</nav>
+  ${REVIEW ? `<section class="band" id="pane">${reviewView()}</section>` : s ? sessionView(s) : ''}`;
+}
+function sessionView(s) {
+  const st = status(s, D.progress);
+  const claimed = SEALS.filter(x => st.seals.has(x.id)).length, next = SEALS[claimed], ready = next && st.parts > claimed;
+  const tabs = [['notes', 'My notes', false], ['say', '1 · Say it in English', st.done.say], ['read', '2 · Read aloud ×3', st.done.read], ['games', '3 · Games', st.done.games]];
+  const msg = replyOf(D.progress, s.session, 'session');
+  return `${msg && msg.note ? `<div class="band"><div class="welcome">💬 Message from your teacher: ${esc(msg.note)}</div></div>` : ''}<section class="band sealbar"><div class="seals">${SEALS.map((x, i) => `<div class="seal ${x.id} ${st.seals.has(x.id) ? 'got' : ''}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#seal" width="40" height="40"/></svg><b>${x.name}</b><small>${i + 1} part${i ? 's' : ''}</small></div>`).join('')}</div>
+   <div class="claim">${ready ? `<button class="big pulse ${next.id}" data-act="claim" data-seal="${next.id}">Claim my ${next.name} seal!</button>` : claimed === 3 ? '<p><b>All 3 seals!</b> Amazing work this session.</p>' : `<p>${st.parts}/3 parts done. Finish ${claimed + 1} part${claimed ? 's' : ''} to unlock ${next.name}.</p>`}</div></section>
+  <nav class="tabs band">${tabs.map(([id, l, d]) => `<button class="tab ${TAB === id && !GAME ? 'on' : ''}" data-act="tab" data-tab="${id}">${l}${d ? ' ✓' : ''}</button>`).join('')}</nav>
+  <section class="band" id="pane">${GAME ? gameView() : TAB === 'say' ? sayPane(s, st) : TAB === 'read' ? readPane(st) : TAB === 'games' ? gamesPane(s, st) : notesPane(s)}</section>`;
+}
+const recBtns = id => MIC ? `<button class="ghost" data-act="rec" data-id="${id}">🎙 Record</button><button class="ghost" data-act="play" data-id="${id}" ${clips[id] ? '' : 'hidden'}>▶ My voice</button>` : '';
+
+function sayPane(s, st) {
+  const n = st.items.filter(i => st.said.has(i.id)).length, wa = MIC === false;
+  return `<p class="lead">Read the Arabic. Say it in English <b>out loud</b>. ${wa ? '' : 'Record your answer (or type it) before you look at the answer. '}Your sentence can be right even if it is a little different. (<b id="saycount">${n}/${st.items.length}</b>)</p>
+  ${wa ? `<div class="wa">🎙 Recording doesn't work on this device. Say each answer in English and send it to your teacher as a <b>WhatsApp voice note</b>, then tick it off here.</div>` : ''}
+  <div class="bar"><i id="saybar" style="width:${st.items.length ? n / st.items.length * 100 : 0}%"></i></div>
+  <ol class="cards">${st.items.map(i => cardHTML(i, st.said.has(i.id))).join('')}</ol>`;
+}
+function cardHTML(i, said) {
+  const S = sayState(i.id), rp = replyOf(D.progress, CUR, i.id), again = !!(rp && rp.v === 'again' && !rp.after);
+  const head = i.mine ? `<p class="kicker">✨ Make it yours</p><p class="prompt">${esc(i.prompt)}</p>` : `<p class="ar" dir="rtl" lang="ar">${esc(i.ar)}</p>`;
+  const ans = i.mine ? '' : `<p class="ans">${esc(i.en)} ${spk(i.en)}</p>`;
+  const atts = S.att.map((u, k) => `<button class="ghost" data-act="playatt" data-id="${i.id}" data-k="${k}">▶ Try ${k + 1}${k < S.locked ? ' 🔒' : ''}</button>`).join('');
+  if (said && !S.retry) return `<li class="card ok" id="c-${i.id}">${head}${ans}${atts ? `<div class="row">${atts}</div>` : ''}${replyHTML(rp)}<p class="okline">✓ Done${S.att.length ? ` · ${S.att.length} tr${S.att.length > 1 ? 'ies' : 'y'}` : ''}</p>${again ? `<button class="ghost" data-act="retry" data-id="${i.id}">🔁 Try again</button>` : ''}</li>`;
+  const typed = `<input class="type" data-id="${i.id}" value="${esc(S.typed)}" placeholder="${i.mine ? 'Type your sentence here' : MIC === false ? '(Optional) Type your English here' : 'Or type your English here'}" aria-label="Type your answer" ${S.revealed ? 'readonly' : ''}>`;
+  if (MIC === false) {
+    if (i.mine) return `<li class="card" id="c-${i.id}">${head}${replyHTML(rp)}${typed}<button class="okbtn" data-act="minedone" data-id="m">✓ I sent my voice note on WhatsApp</button></li>`;
+    return `<li class="card" id="c-${i.id}">${head}${replyHTML(rp)}${typed}
+   ${S.revealed ? ans : `<div class="row"><button class="ghost" data-act="reveal" data-id="${i.id}">Show answer</button></div>`}
+   <button class="okbtn" data-act="said" data-id="${i.id}">✓ I sent my voice note on WhatsApp</button></li>`;
+  }
+  const can = !!(S.att.length || S.typed.trim() || S.heard);
+  if (i.mine) return `<li class="card" id="c-${i.id}">${head}${replyHTML(rp)}<div class="row"><button class="ghost" data-act="rec" data-id="${i.id}">${S.att.length ? '🎙 Record again' : '🎙 Record'}</button>${atts}</div>${typed}
+   <div class="row"><button class="okbtn" data-act="minedone" data-id="m" ${can ? '' : 'disabled'}>✓ Done</button><small class="need" ${can ? 'hidden' : ''}>Record or type your sentence first.</small></div></li>`;
+  const rec = !S.revealed || S.wrong, recLabel = S.revealed ? '🎙 Record a new try' : S.att.length > S.locked ? '🎙 Record again' : '🎙 Record';
+  return `<li class="card" id="c-${i.id}">${head}${replyHTML(rp)}
+   <div class="row">${rec ? `<button class="ghost" data-act="rec" data-id="${i.id}">${recLabel}</button>` : ''}${atts}${SR && !S.revealed ? `<button class="ghost" data-act="sr" data-id="${i.id}">Check my speaking</button>` : ''}</div>
+   ${typed}
+   ${S.heard ? `<p class="heard">${S.heard}</p>` : ''}
+   ${S.revealed ? ans : `<div class="row"><button class="ghost" data-act="reveal" data-id="${i.id}" ${can ? '' : 'disabled'}>Show answer</button><small class="need" ${can ? 'hidden' : ''}>Record or type your answer first.</small></div>`}
+   ${S.revealed && !S.wrong ? `<p><b>Was your answer right?</b></p><div class="row"><button class="okbtn" data-act="judge" data-v="right" data-id="${i.id}">✓ I got it right</button><button class="ghost" data-act="judge" data-v="wrong" data-id="${i.id}">✗ I made a mistake</button></div>` : ''}
+   ${S.wrong ? '<p class="hint">No problem! Listen to the answer, then record a new try.</p>' : ''}</li>`;
+}
+function redrawCard(id) { const st = status(sess(), D.progress), i = st.items.find(x => x.id === id), el = $('#c-' + id); if (el && i) el.outerHTML = cardHTML(i, st.said.has(id)); }
+function updateSayCount() { const st = status(sess(), D.progress), n = st.items.filter(i => st.said.has(i.id)).length, c = $('#saycount'), b = $('#saybar'); if (c) c.textContent = n + '/' + st.items.length; if (b) b.style.width = (st.items.length ? n / st.items.length * 100 : 0) + '%'; }
+function playUrl(u) { if (!u) return toast('Demo: there is no real sound in the preview.'); new Audio(u).play().catch(() => toast('Could not play the recording.')); }
+const HL = { yellow: '#ffff00', green: '#00ff00', cyan: '#00ffff', magenta: '#ff00ff', blue: '#0000ff', red: '#ff0000', darkBlue: '#000080', darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', darkYellow: '#808000', darkGray: '#808080', lightGray: '#c0c0c0', black: '#000000', white: '#ffffff' };
+const hex6 = v => /^[0-9a-f]{6}$/i.test(v || '');
+function runStyle(r) { const a = [], d = []; if (r.b) a.push('font-weight:800'); if (r.i) a.push('font-style:italic'); if (r.u) d.push('underline'); if (r.s) d.push('line-through'); if (d.length) a.push('text-decoration:' + d.join(' ') + (r.u === 'double' ? ' double' : '')); if (hex6(r.c)) a.push('color:#' + r.c); if (HL[r.hl]) a.push('background:' + HL[r.hl]); else if (hex6(r.bg)) a.push('background:#' + r.bg); const z = Number(r.z); if (z > 0) a.push('font-size:' + Math.max(.6, Math.min(2.5, z)) + 'em'); return a.join(';'); }
+function parseText(t) { try { const o = JSON.parse(t); if (o && o.fmt && Array.isArray(o.p)) return o.p; } catch (e) {} return String(t || '').split(/\n+/).filter(x => x.trim()).map(x => ({ r: [{ t: x.trim() }] })); }
+function layoutDoc(paras) {
+  const tp = paras.map(p => { const toks = []; (p.r || []).forEach(run => { const st = runStyle(run); String(run.t || '').split(/(\s+)/).forEach(pc => { if (!pc) return; if (/^\s+$/.test(pc)) toks.push({ sp: pc.includes('\n') ? 'br' : pc.includes('\t') ? 'tab' : ' ' }); else { const last = toks[toks.length - 1]; if (last && last.w) last.w.push({ t: pc, st }); else toks.push({ w: [{ t: pc, st }] }); } }); }); return { p, toks }; });
+  const words = [], ranges = []; let k = 0;
+  tp.forEach(({ toks }) => { const a = k; toks.forEach(t => { if (t.w) { words.push(t.w.map(x => x.t).join('')); k++; } }); if (k > a) ranges.push([a, k]); });
+  return { tp, words, ranges };
+}
+const snailHTML = i => `<span class="snail" id="snail" aria-label="Your snail bookmark">🐌<span class="bubble">${esc(SNAIL[i % SNAIL.length])}</span></span>`;
+function docHTML(doc, bookmark, ch) {
+  const AL = { center: 1, right: 1, justify: 1 }; let k = 0;
+  return doc.tp.map(({ p, toks }) => `<p class="${p.h ? 'hd' : ''}"${AL[p.a] ? ` style="text-align:${p.a}"` : ''}>${toks.map(t => { if (t.sp) return t.sp === 'br' ? '<br>' : t.sp === 'tab' ? '&emsp;' : ' '; const i = k++; return `<span class="w${i >= ch[0] && i < ch[1] ? ' today' : ''}" data-i="${i}">${t.w.map(x => x.st ? `<span style="${x.st}">${esc(x.t)}</span>` : esc(x.t)).join('')}</span>${i === bookmark ? snailHTML(i) : ''}`; }).join('')}</p>`).join('');
+}
+const READ = { start: {}, from: {}, words: [], ranges: [], chunk: [0, 0] };
+let TTS = null, RT = null;
+const fmtSec = n => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+function readPane(st) {
+  const r = D.readings[0];
+  if (!r) return '<p class="lead">No reading text yet. Your teacher will add one soon.</p>';
+  const s = sess(), wa = MIC === false, tts = !!window.speechSynthesis, key = CUR + ':' + r.id;
+  if (READ.start[key] === undefined) READ.start[key] = r.bookmark >= 0 ? r.bookmark + 1 : 0;
+  const from = r.bookmark >= 0 ? (READ.from[key] || 'snail') : 'start';
+  const doc = layoutDoc(parseText(r.text));
+  let start = from === 'start' ? 0 : READ.start[key]; if (start >= doc.words.length) start = 0;
+  const pi = doc.ranges.findIndex(([a, b]) => start < b);
+  const end = pi < 0 ? doc.words.length : doc.ranges[Math.min(pi + 3, doc.ranges.length - 1)][1];
+  READ.words = doc.words; READ.ranges = doc.ranges; READ.chunk = [start, end];
+  const reps = repsOf(D.progress, s.session), done = Object.keys(reps).length;
+  const shadowed = !tts || D.progress.some(x => Number(x.session) === s.session && x.kind === 'shadow');
+  const pills = [1, 2, 3].map(n => `<span class="pill ${reps[n] ? 'on' : ''}">Reading ${n}${reps[n] ? ' · ' + fmtSec(reps[n]) + (n > 1 && reps[n - 1] && reps[n] < reps[n - 1] ? ' ⚡' : '') : ''}</span>`).join('');
+  const ttsBtn = (mode, label) => tts ? `<button class="ghost ${TTS && TTS.mode === mode ? 'live' : ''}" data-act="tts" data-mode="${mode}">${TTS && TTS.mode === mode ? '■ Stop' : label}</button>` : '<span class="hint">Sound is not available on this device.</span>';
+  const timer = st.done.read ? '<p class="okline">✓ 3 readings done for this session</p>' : RT ? `<button class="okbtn" data-act="rtstop">■ I finished reading ${RT.n} · <span id="rtimer">${fmtSec((Date.now() - RT.t0) / 1000)}</span></button>` : `<button class="big" data-act="rtstart" ${shadowed ? '' : 'disabled'}>▶ Start reading ${Math.min(done + 1, 3)}</button>${shadowed ? '' : '<small class="need">Do step 2 first.</small>'}`;
+  return `<h2>${esc(r.title)}</h2>${replyHTML(replyOf(D.progress, s.session, 'read'), 'Read it again')}
+  ${wa ? `<div class="wa">🎙 Recording doesn't work here. Send your 3rd reading to your teacher as a <b>WhatsApp voice note</b>.</div>` : ''}
+  ${r.bookmark >= 0 ? `<div class="welcome">🐌 ${esc(welcome(r))} <button class="ghost" data-act="jump">Jump to my snail</button></div>` : ''}
+  <ol class="steps">
+   <li class="step"><b>Listen first 🎧</b><p class="hint">Hear the American model and follow the yellow word.</p><div class="row">${ttsBtn('listen', '▶ Listen')}</div></li>
+   <li class="step"><b>Read along with the voice 🗣️</b><p class="hint">Press play and read out loud at the same time as the voice (shadowing).</p><div class="row">${ttsBtn('along', '▶ Read along')}</div></li>
+   <li class="step"><b>Read it 3 times on your own 📖</b><p class="hint">Read today's part out loud 3 times. Try to be a little smoother and faster each time.</p><div class="row">${pills}</div><div class="row">${timer}${wa ? '' : recBtns('read')}</div></li>
+   <li class="step"><b>Drop your snail 🐌</b><p class="hint">When you finish, tap the button, then tap the last word you read.</p><div class="row"><button class="ghost ${SNAILMODE ? 'live' : ''}" data-act="snail">${SNAILMODE ? 'Now tap the last word you read…' : '🐌 Drop my snail'}</button></div></li>
+  </ol>
+  ${r.bookmark >= 0 ? `<div class="row"><span class="hint">Today's part starts from:</span><button class="chip ${from === 'snail' ? 'on' : ''}" data-act="rfrom" data-v="snail">My snail</button><button class="chip ${from === 'start' ? 'on' : ''}" data-act="rfrom" data-v="start">The beginning</button></div>` : ''}
+  <p class="hint">Today's part is the bright text. Tip: tap any word to hear it.</p>
+  <article class="reading ${SNAILMODE ? 'picking' : ''}">${docHTML(doc, r.bookmark, READ.chunk)}</article>`;
+}
+function refreshRead() { if (TAB === 'read' && !GAME && !REVIEW && $('#pane') && D) $('#pane').innerHTML = readPane(status(sess(), D.progress)); }
+const pickVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /en[-_]US/i.test(v.lang)); return vs.find(v => v.localService) || vs[0]; } catch (e) { return null; } };
+function ttsStop() { const t = TTS; TTS = null; if (t) { try { speechSynthesis.cancel(); } catch (e) {} } $$('.w.now').forEach(x => x.classList.remove('now')); }
+function ttsStart(mode) {
+  const [a, b] = READ.chunk, q = [];
+  READ.ranges.forEach(([x, y]) => { const f = Math.max(x, a), t = Math.min(y, b); if (f < t) q.push([f, t]); });
+  if (!q.length) return toast('Nothing to read.');
+  TTS = { mode, q, idx: 0 };
+  if (mode === 'along') { const s = sess(); if (!D.progress.some(x => Number(x.session) === s.session && x.kind === 'shadow')) { D.progress.push({ session: s.session, kind: 'shadow', key: '1', value: '1', time: now() }); api('log', { s: P.s, session: s.session, kind: 'shadow', key: 1, value: 1 }).catch(e => toast(e.message)); } }
+  refreshRead(); ttsNext();
+}
+function ttsNext() {
+  if (!TTS) return;
+  const seg = TTS.q[TTS.idx];
+  if (!seg) { ttsStop(); refreshRead(); return; }
+  const words = READ.words.slice(seg[0], seg[1]), offs = []; let pos = 0;
+  words.forEach(w => { offs.push(pos); pos += w.length + 1; });
+  const u = new SpeechSynthesisUtterance(words.join(' ')); u.lang = 'en-US'; const v = pickVoice(); if (v) u.voice = v; u.rate = TTS.mode === 'along' ? .8 : .92;
+  u.onboundary = e => { if (e.name && e.name !== 'word') return; let j = 0; while (j + 1 < offs.length && offs[j + 1] <= e.charIndex) j++; markWord(seg[0] + j); };
+  u.onend = () => { if (!TTS || TTS.u !== u) return; TTS.idx++; ttsNext(); };
+  u.onerror = u.onend; TTS.u = u;
+  markWord(seg[0]); speechSynthesis.speak(u);
+}
+function markWord(i) { $$('.w.now').forEach(x => x.classList.remove('now')); const el = document.querySelector(`.w[data-i="${i}"]`); if (el) { el.classList.add('now'); const b = el.getBoundingClientRect(); if (b.top < 80 || b.bottom > innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+function welcome(r) {
+  const days = Math.floor((Date.now() - Date.parse(String(r.bookmarkTime).replace(' ', 'T'))) / 864e5);
+  if (!isFinite(days)) return 'Welcome back! Your snail saved your place.';
+  if (days < 1) return 'Your snail saved your place today. Ready for more?';
+  return `Welcome back! Your snail waited ${days} day${days > 1 ? 's' : ''} without moving one centimetre. Very loyal.`;
+}
+function gamesPane(s, st) {
+  return `<p class="lead">Play all three. Every mistake and every word from this session is inside. Beat your record!</p><div class="games">${GAMES.map(g => { const max = g.max(s), b = st.best[g.id]; return `<div class="card"><h3>${g.name}</h3><p>${g.desc}</p><p class="rec">${!max ? 'Nothing in this session' : b === undefined ? 'Not played yet' : `Record: <b>${b}/${max}</b> ✓`}</p><button class="big" data-act="game" data-g="${g.id}" ${max ? '' : 'disabled'}>${b === undefined ? 'Play' : 'Play again'}</button></div>`; }).join('')}</div>`;
+}
+function notesPane(s) {
+  const g = s.grammar || [], v = s.vocab || [], p = s.pron || [];
+  return `${g.length ? `<h2>Grammar</h2><ol class="notes">${g.map(x => `<li><p>${markWrong(x.wrong, x.right)}</p><p><b>${esc(x.right)}</b> ${spk(x.right)}</p><p>${esc(x.rule)}</p>${x.pattern ? `<p class="pat">Pattern: ${esc(x.pattern)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+  ${v.length ? `<h2>Vocabulary</h2><ul class="notes">${v.map(x => `<li><p><b>${esc(x.word)}</b> ${esc(x.pos || '')} <span class="say">${esc(x.say || '')}</span> ${spk(x.word)}</p>${x.meaning ? `<p>${esc(x.meaning)}</p>` : ''}${x.en ? `<p><i>${esc(x.en)}</i> ${spk(x.en)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+  ${p.length ? `<h2>Pronunciation</h2><ul class="notes">${p.map(x => `<li><p><b>${esc(x.word)}</b> <span class="say">${esc(x.say || '')}</span> ${spk(x.word)}</p></li>`).join('')}</ul>` : ''}`;
+}
+
+/* ---------- games ---------- */
+function diffOps(w, r) {
+  const a = w.map(norm), b = r.map(norm), n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const del = new Set(), ins = new Set(); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { del.add(i); i++; } else { ins.add(i); j++; } }
+  while (i < n) del.add(i++); if (j < m) ins.add(n);
+  if (!del.size && !ins.size) w.forEach((x, k) => { if (x !== r[k]) del.add(k); });
+  return { del, ins };
+}
+function diffTargets(w, r) {
+  const { del, ins } = diffOps(w, r), n = w.length;
+  if (del.size) return [...del];
+  const t = new Set(); ins.forEach(k => { if (k > 0) t.add(k - 1); if (k < n) t.add(k); });
+  return t.size ? [...t] : w.map((_, k) => k);
+}
+function markWrong(wrong, right) {
+  const w = String(wrong).split(/\s+/), { del, ins } = diffOps(w, String(right).split(/\s+/));
+  const caret = '<span class="caret" title="Something is missing here">‸</span>';
+  const miss = k => ins.has(k) && !del.has(k) && !del.has(k - 1);
+  return w.map((t, k) => (miss(k) ? caret + ' ' : '') + (del.has(k) ? `<s>${esc(t)}</s>` : esc(t))).join(' ') + (miss(w.length) ? ' ' + caret : '');
+}
+const CONF = [['in', 'on', 'at', 'to', 'with', 'for', 'of', 'about', 'from', 'by', 'into'], ['since', 'for', 'ago', 'during'], ['am', 'is', 'are', 'was', 'were', 'be', 'been'], ['a', 'an', 'the'], ['do', 'does', 'did'], ['have', 'has', 'had'], ['much', 'many'], ['make', 'do'], ['say', 'tell'], ['this', 'these', 'that', 'those'], ['he', 'she', 'it', 'they', 'him', 'her', 'them']];
+function fixOptions(x, w, r) {
+  const key = t => String(t).split(/\s+/).map(norm).join(' '), right = String(x.right);
+  const seen = new Set([key(right), key(x.wrong)]), out = [];
+  const add = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const k = key(t); if (t && !seen.has(k)) { seen.add(k); out.push(t); } };
+  (Array.isArray(x.options) ? x.options : []).forEach(add);
+  if (out.length < 2) diffTargets(w, r).forEach(k => { const t = norm(w[k]), g = CONF.find(g => g.includes(t)); if (g) shuffle(g.filter(c => c !== t)).slice(0, 2).forEach(c => { const v = [...w]; v[k] = w[k].replace(/[\p{L}']+/u, m => m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c); add(v.join(' ')); }); });
+  const opts = out.slice(0, 3);
+  if (!opts.length) opts.push(String(x.wrong));
+  return shuffle([right, ...opts]);
+}
+function startGame(id) {
+  const s = sess(), g = GAMES.find(x => x.id === id);
+  let items;
+  if (id === 'redpen') items = shuffle(s.grammar || []).map(x => { const tokens = String(x.wrong).split(/\s+/), rt = String(x.right).split(/\s+/); return { x, tokens, targets: diffTargets(tokens, rt), fix: fixOptions(x, tokens, rt), miss: [], tries: 0, found: false, fmiss: [], done: false }; });
+  if (id === 'bestword') { const pool = [...new Set([...(s.vocab || []), ...(s.pron || [])].map(v => v.word))]; items = shuffle(s.vocab || []).map(x => ({ x, opts: shuffle([x.word, ...shuffle(pool.filter(w => w !== x.word)).slice(0, 3)]), miss: [], tries: 0, done: false })); }
+  if (id === 'stress') items = shuffle(stressItems(s)).map(x => ({ x, miss: [], tries: 0, done: false }));
+  GAME = { id, name: g.name, items, i: 0, score: 0, max: g.max(s), over: false, prev: status(s, D.progress).best[id] };
+  renderStudent();
+}
+function blankPrompt(v) {
+  const re = new RegExp('\\b' + String(v.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  if (v.en && re.test(v.en)) return String(v.en).split(re).map(esc).join('<span class="blank"></span>');
+  if (v.meaning) return `Which word or phrase means: <i>${esc(v.meaning)}</i>?`;
+  return `<span class="ar" dir="rtl" lang="ar">${esc(v.ar || '')}</span>`;
+}
+function gameView() {
+  const G = GAME, top = `<div class="gtop"><button class="ghost" data-act="quit">← Back to games</button><b>${G.name}</b><span>${G.over ? '' : `${G.i + 1}/${G.items.length} · `}Score ${G.score}</span></div>`;
+  if (G.over) {
+    const rec = G.prev === undefined || G.score > G.prev;
+    return top + `<div class="end"><p class="score">${G.score}/${G.max}</p><h2>${rec ? (G.prev === undefined ? 'First score saved!' : 'New record!') : 'Nice practice!'}</h2><p class="lead">${G.prev === undefined ? 'Play again to beat it.' : `Your record before: ${G.prev}/${G.max}`}</p><div class="row" style="justify-content:center"><button class="big" data-act="game" data-g="${G.id}">Play again</button><button class="ghost" data-act="quit">Back to games</button></div></div>`;
+  }
+  const it = G.items[G.i], x = it.x, nextBtn = it.done ? `<button class="big" data-act="next">${G.i + 1 < G.items.length ? 'Next →' : 'See my score'}</button>` : '';
+  if (G.id === 'redpen') {
+    const stage = !it.found ? 'find' : !it.done ? 'fix' : 'done';
+    return top + `<p class="lead">${stage === 'find' ? `Step 1: Tap the word with the mistake 🖍️ (${2 - it.tries} tr${2 - it.tries === 1 ? 'y' : 'ies'} left)` : stage === 'fix' ? 'Step 2: Choose the correct sentence ✏️' : 'Here is the correct sentence and the rule:'}</p>
+    <p class="sentence">${it.tokens.map((t, k) => `<button class="tok ${it.found && it.targets.includes(k) ? 'hit' : it.miss.includes(k) ? 'miss' : ''}" data-act="rp" data-k="${k}" ${it.found || it.miss.includes(k) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</p>
+    ${stage === 'fix' ? `<div class="opts">${it.fix.map((o, k) => `<button class="opt ${it.fmiss.includes(k) ? 'no' : ''}" data-act="rf" data-k="${k}" ${it.fmiss.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` : ''}
+    ${it.done ? `<div class="fix"><p><b>${esc(x.right)}</b> ${spk(x.right)}</p><p>${esc(x.rule || '')}</p>${x.pattern ? `<p class="pat">Pattern: ${esc(x.pattern)}</p>` : ''}</div>` : ''}${nextBtn}`;
+  }
+  if (G.id === 'bestword') {
+    return top + `<p class="prompt">${blankPrompt(x)}</p><div class="opts">${it.opts.map(o => `<button class="opt ${it.done && o === x.word ? 'yes' : it.miss.includes(o) ? 'no' : ''}" data-act="bw" data-o="${esc(o)}" ${it.done || it.miss.includes(o) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+    ${it.done ? `<div class="fix"><p><b>${esc(x.word)}</b> ${esc(x.pos || '')} <span class="say">${esc(x.say || '')}</span> ${spk(x.word)}</p>${x.en ? `<p><i>${esc(x.en)}</i> ${spk(x.en)}</p>` : ''}</div>` : ''}${nextBtn}`;
+  }
+  if (!x.st) return top + `<p class="prompt"><b>${esc(x.word)}</b> ${spk(x.word)}</p><p class="say" style="font-size:24px">${esc(x.say)}</p><p class="lead">Listen, then say it out loud 3 times. The CAPITAL part is the strong part.</p>
+    ${it.done ? '<p class="okline">✓ +1</p>' : '<button class="okbtn" data-act="st3">✓ I said it 3 times</button>'}${nextBtn}`;
+  return top + `<p class="prompt"><b>${esc(x.word)}</b> ${spk(x.word)}</p><p class="lead">Which one shows the STRESSED part correctly?</p>
+    <div class="opts">${x.st.opts.map(o => `<button class="opt ${it.done && o === x.st.right ? 'yes' : it.miss.includes(o) ? 'no' : ''}" data-act="sc" data-o="${esc(o)}" ${it.done || it.miss.includes(o) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>${nextBtn}`;
+}
+function answer(ok, missKey, pts) {
+  const it = GAME.items[GAME.i];
+  if (ok) { it.done = true; GAME.score += pts; }
+  else { it.miss.push(missKey); it.tries++; }
+  $('#pane').innerHTML = gameView();
+}
+async function finishGame() {
+  const G = GAME, s = sess();
+  G.over = true; $('#pane').innerHTML = gameView();
+  try { await api('log', { s: P.s, session: s.session, kind: 'game', key: G.id, value: G.score }); D.progress.push({ session: s.session, kind: 'game', key: G.id, value: String(G.score) }); renderStudent(); }
+  catch (e) { toast('Could not save your score: ' + e.message); }
+}
+
+/* ---------- recording & speech ---------- */
+async function toggleRec(btn, done) {
+  if (recNow) { recNow.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) {
+    if (MODE === 'demo' && FORCE_MIC) { toast('Demo: pretending to record (no real sound in the preview).'); return done(null); }
+    MIC = false; SR = false; renderStudent(); return toast("Recording isn't available here. Please send your answers as WhatsApp voice notes.");
+  }
+  const mr = new MediaRecorder(stream), chunks = [];
+  mr.ondataavailable = e => chunks.push(e.data);
+  mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); recNow = null; done(URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }))); };
+  mr.start(); recNow = mr; btn.textContent = '⏹ Stop recording'; btn.classList.add('live');
+}
+function matchPct(a, b) { const A = a.split(/\s+/).map(norm).filter(Boolean), B = b.split(/\s+/).map(norm).filter(Boolean); if (!B.length) return 0; let hit = 0; B.forEach(w => { const k = A.indexOf(w); if (k > -1) { hit++; A.splice(k, 1); } }); return Math.round(hit / B.length * 100); }
+function listen(id, btn) {
+  const item = status(sess(), D.progress).items.find(i => i.id === id);
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R();
+  r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; btn.textContent = 'Listening… speak now';
+  r.onresult = e => { const said = e.results[0][0].transcript, pct = matchPct(said, item.en); sayState(id).heard = `I heard: “${esc(said)}” — <b>${pct}%</b> of the model words. ${pct >= 80 ? 'Excellent!' : pct >= 50 ? 'Good try!' : 'Try again, slowly.'}`; redrawCard(id); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { SR = false; $$('[data-act=sr]').forEach(b => b.remove()); toast('Speech check is not available here.'); } else toast('I could not hear you. Try again.'); };
+  r.onend = () => { if (btn.isConnected) btn.textContent = 'Check my speaking'; };
+  try { r.start(); } catch (e) { toast('Speech check is not available here.'); }
+}
+
+/* ---------- review (spaced repetition) ---------- */
+let REVIEW = null;
+const IV = [0, 1, 2, 4, 8, 16];
+function reviewPool() {
+  const latest = D.sessions.length ? D.sessions[0].session : null;
+  let ss = D.sessions.filter(s => s.session !== latest); if (!ss.length) ss = D.sessions;
+  const allVocab = [...new Set(D.sessions.flatMap(s => (s.vocab || []).map(v => v.word)))], items = [];
+  ss.forEach(s => {
+    (s.grammar || []).forEach((g, i) => items.push({ sess: s.session, key: 'g' + i, kind: 'g', x: g }));
+    (s.vocab || []).forEach((v, i) => items.push({ sess: s.session, key: 'v' + i, kind: 'v', x: v, pool: allVocab }));
+    (s.pron || []).forEach((p, i) => { if (p.say) items.push({ sess: s.session, key: 'p' + i, kind: 'p', x: { word: p.word, say: p.say } }); });
+  });
+  items.forEach(it => { let box = 0, last = 0; D.progress.forEach(x => { if (x.kind === 'rev' && Number(x.session) === it.sess && x.key === it.key) { box = x.value === 'right' ? Math.min(box + 1, 5) : 1; last = Date.parse(String(x.time || '').replace(' ', 'T')) || Date.now(); } }); it.box = box; it.last = last; it.due = box === 0 || Date.now() - last >= IV[box] * 864e5 - 36e5; });
+  return items;
+}
+function prepReview(it) {
+  if (it.kind === 'g') it.opts = fixOptions(it.x, String(it.x.wrong).split(/\s+/), String(it.x.right).split(/\s+/)), it.right = String(it.x.right);
+  if (it.kind === 'v') it.opts = shuffle([it.x.word, ...shuffle(it.pool.filter(w => w !== it.x.word)).slice(0, 3)]), it.right = it.x.word;
+  if (it.kind === 'p') { const st = stressOpts(it.x.say); if (st) { it.opts = st.opts; it.right = st.right; } }
+  it.miss = []; it.done = false; return it;
+}
+function startReview(any) {
+  const pool = reviewPool();
+  let list = pool.filter(x => x.due).sort((a, b) => a.box - b.box || a.last - b.last);
+  if (!list.length && any) list = shuffle(pool);
+  list = shuffle(list.slice(0, 12)).map(prepReview);
+  GAME = null; ttsStop();
+  REVIEW = { list, i: 0, right: 0, n: list.length, seen: new Set(), over: false, empty: !list.length };
+  renderStudent(); window.scrollTo(0, 0);
+}
+function reviewView() {
+  const R = REVIEW, top = `<div class="gtop"><button class="ghost" data-act="rvquit">← Back</button><b>🔁 Review</b><span>${R.over || R.empty ? '' : `${R.i + 1}/${R.list.length} · Right ${R.right}`}</span></div>`;
+  if (R.empty) return top + `<div class="end"><h2>Nothing to review right now 🎉</h2><p class="lead">Come back tomorrow. Old mistakes come back when it's their time.</p><div class="row" style="justify-content:center"><button class="big" data-act="rvany">Practise anyway</button></div></div>`;
+  if (R.over) return top + `<div class="end"><p class="score">${R.right}/${R.n}</p><h2>Review done!</h2><p class="lead">What you missed comes back tomorrow. What you got right comes back later.</p><button class="big" data-act="rvquit">Back to my hub</button></div>`;
+  const it = R.list[R.i], x = it.x, tag = `<p class="hint">From session ${esc(it.sess)}</p>`;
+  const next = it.done ? `<button class="big" data-act="rvnext">${R.i + 1 < R.list.length ? 'Next →' : 'See my result'}</button>` : '';
+  const opts = () => `<div class="opts">${it.opts.map((o, k) => `<button class="opt ${it.done && o === it.right ? 'yes' : it.miss.includes(k) ? 'no' : ''}" data-act="rv" data-k="${k}" ${it.done || it.miss.includes(k) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+  if (it.kind === 'g') return top + tag + `<p class="prompt">Which sentence is correct?</p>${opts()}${it.done ? `<div class="fix"><p>${markWrong(x.wrong, x.right)}</p><p><b>${esc(x.right)}</b> ${spk(x.right)}</p>${x.pattern ? `<p class="pat">Pattern: ${esc(x.pattern)}</p>` : ''}</div>` : ''}${next}`;
+  if (it.kind === 'v') return top + tag + `<p class="prompt">${blankPrompt(x)}</p>${opts()}${it.done ? `<div class="fix"><p><b>${esc(x.word)}</b> ${esc(x.pos || '')} <span class="say">${esc(x.say || '')}</span> ${spk(x.word)}</p></div>` : ''}${next}`;
+  if (!it.opts) return top + tag + `<p class="prompt"><b>${esc(x.word)}</b> ${spk(x.word)}</p><p class="say" style="font-size:24px">${esc(x.say)}</p><p class="lead">Listen, then say it out loud 3 times.</p>${it.done ? '<p class="okline">✓</p>' : '<button class="okbtn" data-act="rv3">✓ I said it 3 times</button>'}${next}`;
+  return top + tag + `<p class="prompt"><b>${esc(x.word)}</b> ${spk(x.word)}</p><p class="lead">Which one shows the STRESSED part correctly?</p>${opts()}${next}`;
+}
+function rvRecord(it, ok) {
+  const R = REVIEW, uid = it.sess + ':' + it.key;
+  if (R.seen.has(uid)) return;
+  R.seen.add(uid); if (ok) R.right++;
+  const value = ok ? 'right' : 'wrong';
+  D.progress.push({ session: it.sess, kind: 'rev', key: it.key, value, time: now() });
+  api('log', { s: P.s, session: it.sess, kind: 'rev', key: it.key, value }).catch(e => toast('Could not save: ' + e.message));
+  if (!ok) R.list.push(prepReview(Object.assign({}, it)));
+}
+
+/* ---------- student actions ---------- */
+async function logPart(kind, key, value = 1) {
+  const s = sess(), before = status(s, D.progress).parts;
+  await api('log', { s: P.s, session: s.session, kind, key, value });
+  D.progress.push({ session: s.session, kind, key: String(key), value: String(value), time: now() });
+  return status(s, D.progress).parts > before;
+}
+async function claim(id, btn) {
+  btn.disabled = true;
+  const s = sess(), n = factCount();
+  try { await api('log', { s: P.s, session: s.session, kind: 'seal', key: id, value: 1 }); } catch (e) { btn.disabled = false; return toast(e.message); }
+  D.progress.push({ session: s.session, kind: 'seal', key: id, value: '1' });
+  renderStudent();
+  const seal = SEALS.find(x => x.id === id);
+  modal(`<div class="sealpop ${id}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#seal" width="40" height="40"/></svg></div><h2>${seal.name} seal unlocked!</h2>${id === 'gold' ? '<p>All 3 parts done. One more step on your 8-session ladder!</p>' : ''}<p class="kicker">New fact unlocked</p><p class="fact">${esc(FACTS[n % FACTS.length])}</p><button class="big" data-act="close">Yay! Close</button>`);
+  confetti();
+}
+
+/* ======================= TEACHER ======================= */
+const T = { students: [], base: '', cur: null, data: null, report: '' };
+async function startTeacher() {
+  try { const r = await api('tboot', {}); T.students = r.students; T.base = r.base; } catch (e) { return fatal(e.message); }
+  T.cur = T.students.length ? T.students[0].id : null;
+  await loadT(); renderTeacher();
+}
+async function loadT() { T.report = ''; T.data = null; if (T.cur) { try { T.data = await api('tstudent', { s: T.cur }); } catch (e) { toast(e.message); } } }
+function renderTeacher() {
+  const d = T.data;
+  $('#app').innerHTML = (MODE === 'demo' ? '<div class="demo">Demo teacher desk — nothing here is saved. <button class="icon" data-act="demo-student" style="color:#fff;text-decoration:underline">Open student view</button></div>' : '') + `
+  <header class="top band"><div><div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAH2ElEQVR4Xu2aW0hUTxzHz5xbutlu7eq2bWhBGUlGEZVIlF2oSCHoxraBiUjvgUT7UPZS+CD2UNBDhA+uXbAkulgP9hBFqylFGFpCXrB1vSzquuvtnD1n5k/+4rCsuhev/WE+T+qZMzPnO7/5XWZkGAqFQqFQKBQKhUKhUCgUCoVCoVAoFAqFQqFQKBQKhUJZFFiW5XkeITRb7zzPcxy3UGNzHMeybFy9zTozDaPRePz48cidwqhkihlbEkIQQn6/v7a2FhoghFiWVVUVfrVYLGlpaWazeeXKlRjj4eHh379/d3Z2yrIMjRFCGOPQzhFChJANGzbs378fHs04OsbY7/e73e729vbx8XGG+SOTNu4CkJWVBV8+fwYHBzV14If09PSSkhKXy+X3+8P6VxSlra3t/v37hw4dgsZhpsTzPMMwFy9ejHFinZ2dDx482LNnDygeozTR22VkZDx+/BhMYHqnhBCe59PT0zmO8/v93d3dMzbDGLMs29HRcfr0aVh5nU538+bNS5cuJSUlQbdDU0iStGLFipSUFIPBoA337t27kpKS+vp6lmU1O+V5XlEUm81WVVWFMfZ4PD6fb/roCCGDwZCamgpmrihKeXm5w+EI7WpxWbNmjdfrJYQ8e/Ys6uLAZjGZTJ8/f4ZPbWlpuXr16t69e5OTkwVBQAiJomixWA4fPlxeXu52u6GZoig3btzQthvD/LWg8+fPQwO73c4wfzd7GDqdLiMjo7i4uLu7Gxrfu3dvtsYLCSyX0WgEgWpqaqZvhDBgGV+/fg0TvX37tk6nizCnlJSUsrIyRVGgfVVVFfSAEIItpgl04cIFTbXZWL9+/ZcvXzDGhJC8vLyos50v8QoETmTfvn2EEIxxZWUlzIDneZZlwbg0OI4DCRiGycvL8/l8wWCQEFJRUSGKIoS/GAWCgCCKIsMwmzZtCgQCGOO6urpYjCi+mDdPQFDw+sFg8NatWyzLchynKAqsaiiqqiqKghASBKG2tjY3N3dycpIQUlhYuHv3bnBqMc4H1kOWZZ7n29vbX758iRDasWOHwWAIi4zTiXWMBQRCbH9/v9vtxlNE6BykFATB5XIVFRUNDw/bbLaGhgaWZaN+24wghFwuF8MwBoMhOTk56nf9teGlAfIUl8uFENLpdKIoTkxMzJY6hRIMBlmWra6u/vTpU09PDzyK3YJCIYQMDQ1B0hSLxEtqQaqqsizb1NTkdDpNJlN2djbGGCJX1BXCGCOEenp65plYQwwlhHi93v7+/qjjLqkFwbqxLFtUVKSqakVFxZEjR1paWrTgreU4MwLvzjMJJoQcOHAAIVRXVzc+Pr7AWXUY8UYxQLOXkydPVlZW5ufnW63WsJ7ZKSIvb+xRDBAEgWGYLVu2yLLs9/s3b94M0S3KKJEfLwaQlCOEXk6xdwpJkrxe78DAwODg4NjYmOYdZqzCZkTLD2b8ZnD2SUlJr169kmX57Nmzv379isXTL4NAWlkL5t3Y2MgwTEJCgtlsNplMGzduFARBluXBwcHe3t7h4WHw4lH3gizLoMJs8h09erSsrMztdp86daq1tTVqh8DyCASAN4EFn5yc7J4C9oLRaFy3bl1WVlZCQoLX621ubg4EAtB4ttCTmpqanp7O83yYk4LCJTMz02w2X758+f3797HIrbGcAgFhuwmsoH8KhmFWrVqVmZlZUFAwOjrqdDpVVZ1t5VVVhVRbUZRQI5IkaWho6OPHj5IkaesRu6dffoE0QkMYOBSGYQKBQH19fUNDg91uf/PmzZUrV5qbm2fUyOPxdHV1RXCakB/ELs3yb7EIhIoFe/DRo0eSJDU2Nh47duzDhw/TPbEoilDBhlkQQMif2iXSkLOwpIni3IByRBCEmpoal8tVW1trtVqnn09FPjab29B/tuSc35wbUJ3O4V3IEp8/f56UlORwOAj5EwTn0E+8LKkP0mIQHCrGO1c4qyaEnDhxQhRFOK5ebJbOguDUfevWraWlpWAOsZRgoSCE9Ho9FFOrV6+OpdScP0tkQXAAfPDgwerq6pSUFEVRrl+/znFcjCU1FCiEELhfkSRpYmJibmYYL0tnQYSQsbExg8EQDAavXbtWWlqqqirGOPK9GEgjimIwGMzJycnNzcUY//jxIxAIQG212CyRQBhjjuOamppsNpsgCIqiOByOFy9epKWlwXkzN0XowSu4c57nCSGyLO/atevJkydQXt69ezfq7cA/QbzVvFZ/S5IEUXlgYMDhcJjN5gjfo9fri4uLR0ZGVFUlhDidTkiI463ml4F4BdJuHbKzs79//65lLr29vRUVFXa7ffv27WvXrjUajRaLZdu2bWfOnLlz505HR4fW0ul0CoIAhvZ/Eqivr09RlKdPn8ZykQL5S2JiosPh6OrqCkvwfD6f1+sdGRkJ+3tbW1thYeH0ezGbzaZMAfdi2kXIPwFYkMlkgvuGt2/fxiJQ6HGyXq+32+0PHz78+fPn2NhYmCijo6Otra2VlZXnzp1LTEyEF7XkALTIz8+HtwoKChZDoOiHwVERBCEnJ0cUxb6+vq9fv8YYfcP+eYHneavVarFY9Ho9z/PBYNDn8w0MDHg8Hq2GCqtRYSCr1bpz506GYb59++bxeGIc/X8DuJLIRQPEsnizSgqFQqFQKBQKhUKhUCgUCoVCoVAoFAqFQqFQKBQKhUKJxn+gGTAim8U+4wAAAABJRU5ErkJggg==" alt="TSP logo"><div><b>TSP</b><small>The Speaking Partners</small></div></div><p class="hi">Teacher desk</p><h1>Students</h1></div></header>
+  <section class="band"><div class="row"><select id="stu" aria-label="Student">${T.students.map(x => `<option value="${esc(x.id)}" ${x.id === T.cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+  <form id="addstu" class="row" style="flex:1 1 260px;margin:0"><input id="newname" placeholder="New student name" aria-label="New student name"><button class="ghost">Add student</button></form></div>
+  ${d ? teacherStudent(d) : '<p>Add your first student above.</p>'}</section>`;
+}
+function teacherStudent(d) {
+  const base = MODE === 'web' ? location.origin + location.pathname : T.base, link = base ? base + '?s=' + d.student.id : '';
+  const rows = d.sessions.map(s => { const st = status(s, d.progress); return `<tr><td>${esc(s.session)}${s.date ? ' · ' + esc(fmtDate(s.date)) : ''}</td><td>${st.items.filter(i => st.said.has(i.id)).length}/${st.items.length}${st.done.say ? ' ✓' : ''}</td><td>${Object.keys(repsOf(d.progress, s.session)).length}/3${st.done.read ? ' ✓' : ''}</td>${GAMES.map(g => `<td>${st.best[g.id] === undefined ? '—' : st.best[g.id] + '/' + g.max(s)}</td>`).join('')}<td>${SEALS.filter(x => st.seals.has(x.id)).map(x => x.name).join(', ') || '—'}</td><td><button class="ghost" data-act="treply" data-n="${esc(s.session)}">💬 Reply</button></td></tr>`; }).join('');
+  const words = t => layoutDoc(parseText(t)).words.length;
+  const revs = d.progress.filter(x => x.kind === 'rev'), revLast = revs.length ? revs[revs.length - 1].time : '';
+  const label = { current: 'Current · continues next session', paused: 'Paused', finished: 'Finished' };
+  return `<div class="panel"><h2>${esc(d.student.name)}</h2><p>Student link (send this on WhatsApp):</p>
+   ${link ? `<div class="row"><input id="link" readonly value="${esc(link)}" aria-label="Student link"><button class="ghost" data-act="copy" data-from="link">Copy</button></div>` : `<p class="hint">${MODE === 'demo' ? 'In the real hub, each student gets a private link here.' : 'Deploy the web app to see links.'}</p>`}</div>
+  <div class="panel"><h2>Add a session</h2><p class="hint">Paste the session code Claude gives you, or upload the .json file. Saving the same session number again replaces it.</p>
+   <textarea id="sjson" rows="5" placeholder='{"session": 1, "grammar": [...], "vocab": [...], "pron": [...]}' aria-label="Session code"></textarea>
+   <div class="row"><input type="file" id="sfile" accept=".json,.txt,application/json,text/plain" aria-label="Upload session file"><button class="big" data-act="savesession">Save session</button><button class="ghost" data-act="sample">Add sample session (for testing)</button></div></div>
+  <div class="panel"><h2>Progress</h2><p class="hint">🔁 Review answers: ${revs.length} (${revs.filter(x => x.value === 'right').length} right)${revLast ? ' · last: ' + esc(revLast) : ''}</p>${rows ? `<div class="scroll"><table class="stack"><thead><tr><th>Session</th><th>Say it</th><th>Read</th>${GAMES.map(g => `<th>${g.name}</th>`).join('')}<th>Seals</th><th>Reply</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="hint">No sessions yet.</p>'}</div>
+  <div class="panel"><h2>Reading texts</h2>
+   ${d.allReadings.length ? `<ul class="rlist">${d.allReadings.map(r => `<li><b>${esc(r.title)}</b> <span class="badge ${esc(r.status)}">${label[r.status] || esc(r.status)}</span><br><small class="hint">${r.bookmark >= 0 ? `🐌 snail at word ${r.bookmark + 1} of ${words(r.text)}` : 'No snail yet'}</small>
+     <div class="row">${r.status !== 'current' ? `<button class="ghost" data-act="rstat" data-id="${esc(r.id)}" data-st="current">Continue this text</button>` : ''}${r.status !== 'finished' ? `<button class="ghost" data-act="rstat" data-id="${esc(r.id)}" data-st="finished">Mark finished</button>` : ''}</div></li>`).join('')}</ul>` : '<p class="hint">No texts yet.</p>'}
+   <h3>Add a new text</h3><input id="rtitle" placeholder="Title" aria-label="Title"><textarea id="rtext" rows="6" placeholder="Paste the text here, or upload a .docx / .txt file" aria-label="Text" style="margin-top:8px"></textarea><div id="rprev"></div>
+   <div class="row"><input type="file" id="rfile" accept=".txt,.docx" aria-label="Upload text file"><button class="big" data-act="addreading">Add new text</button></div>
+   <p class="hint">Upload a <b>.docx</b> to keep your colours, bold and underline exactly as they are. Pasted text comes in plain. The new text becomes the current reading; the old one is paused and can be continued later.</p></div>
+  <div class="panel"><h2>Progress report</h2><p class="hint">Copies the data for the last 8 sessions. Paste it into Claude and ask for the report.</p>
+   <button class="big" data-act="report">Get report data</button>
+   ${T.report ? `<textarea id="rep" rows="6" readonly style="margin-top:8px">${esc(T.report)}</textarea><div class="row"><button class="ghost" data-act="copy" data-from="rep">Copy</button></div>` : ''}</div>`;
+}
+function replyModal(n) {
+  const d = T.data, s = d.sessions.find(x => x.session === n); if (!s) return;
+  const st = status(s, d.progress), reps = repsOf(d.progress, n); T.replyN = n;
+  const lastSay = id => { let v = null; d.progress.forEach(x => { if (Number(x.session) === n && x.kind === 'say' && x.key === id) v = String(x.value); }); return v; };
+  const sv = v => v === null ? 'Not done yet' : v === 'whatsapp' ? 'Sent on WhatsApp' : v === 'recorded' ? 'Recorded in the hub' : v === 'typed' ? 'Typed in the hub' : /^\d+$/.test(v) ? `Done in the hub · ${v} tr${v === '1' ? 'y' : 'ies'}` : `Wrote: “${esc(v)}”`;
+  const row = (id, title, sub) => { const r = replyOf(d.progress, n, id); return `<li class="rrow"><p>${title}</p><p class="hint">${sub}</p>${r ? `<p class="hint">Your last reply: ${r.v === 'good' ? '👍' : r.v === 'again' ? '🔁 again' : ''} ${esc(r.note || '')}</p>` : ''}<input class="tnote" placeholder="(Optional) one-line note" aria-label="Note"><div class="row"><button class="ghost" data-act="tsend" data-v="good" data-id="${esc(id)}">👍 Good</button><button class="ghost" data-act="tsend" data-v="again" data-id="${esc(id)}">🔁 Say it again</button></div></li>`; };
+  const sm = replyOf(d.progress, n, 'session');
+  modal(`<h2>Reply · Session ${esc(n)}</h2><p class="hint">Message for the whole session (shows at the top of their session):</p>
+   <div class="row"><input id="smsg" value="${esc(sm && sm.note || '')}" aria-label="Session message"><button class="big" data-act="tsmsg">Send</button></div>
+   <ol style="padding:0">${st.items.map(i => row(i.id, i.mine ? `✨ <b>Make it yours:</b> ${esc(i.prompt)}` : `<span class="ar" dir="rtl" lang="ar">${esc(i.ar)}</span><br><b>${esc(i.en)}</b>`, sv(lastSay(i.id)))).join('')}
+   ${row('read', '📖 <b>Reading</b>', [1, 2, 3].filter(k => reps[k]).map(k => `Reading ${k}: ${fmtSec(reps[k])}`).join(' · ') || 'Not done yet')}</ol>
+   <button class="ghost" data-act="close">Close</button>`);
+  $('.mbox').classList.add('wide');
+}
+async function parseDocx(buf) {
+  if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  const zip = await JSZip.loadAsync(buf), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const xml = async n => { const f = zip.file(n); return f ? new DOMParser().parseFromString(await f.async('string'), 'application/xml') : null; };
+  const doc = await xml('word/document.xml'), sty = await xml('word/styles.xml');
+  if (!doc) throw new Error('This does not look like a Word file.');
+  const kids = (el, nm) => el ? [...el.childNodes].filter(x => x.localName === nm) : [];
+  const kid = (el, nm) => kids(el, nm)[0];
+  const at = (el, a) => el ? (el.getAttributeNS(W, a) || el.getAttribute('w:' + a)) : null;
+  const val = el => at(el, 'val');
+  const rpr = el => { const o = {}; if (!el) return o;
+    const on = nm => { const e = kid(el, nm); if (!e) return undefined; const v = val(e); return !(v === '0' || v === 'false' || v === 'none'); };
+    ['b', 'i'].forEach(k => { const v = on(k); if (v !== undefined) o[k] = v; }); const sv = on('strike'); if (sv !== undefined) o.s = sv;
+    const u = kid(el, 'u'); if (u) { const v = val(u); o.u = (!v || v === 'none') ? false : v === 'double' ? 'double' : true; }
+    const c = kid(el, 'color'); if (c && val(c) && val(c) !== 'auto') o.c = val(c);
+    const h = kid(el, 'highlight'); if (h && val(h) && val(h) !== 'none') o.hl = val(h);
+    const sh = kid(el, 'shd'); if (sh && at(sh, 'fill') && at(sh, 'fill') !== 'auto') o.bg = at(sh, 'fill');
+    const sz = kid(el, 'sz'); if (sz) o.sz = Number(val(sz));
+    return o; };
+  const styles = {}; let defR = {};
+  if (sty) { const root = sty.documentElement; defR = rpr(kid(kid(kid(root, 'docDefaults'), 'rPrDefault'), 'rPr')); kids(root, 'style').forEach(x => { styles[at(x, 'styleId')] = { based: val(kid(x, 'basedOn')), r: rpr(kid(x, 'rPr')), jc: val(kid(kid(x, 'pPr'), 'jc')), name: String(val(kid(x, 'name')) || '').toLowerCase() }; }); }
+  const chain = id => { const out = []; let g = 0; while (id && styles[id] && g++ < 12) { out.unshift(styles[id]); id = styles[id].based; } return out; };
+  const styleR = id => Object.assign({}, ...chain(id).map(x => x.r));
+  const base = defR.sz || 22, JC = { center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' }, out = [];
+  [...doc.getElementsByTagNameNS(W, 'p')].forEach(p => {
+    const pPr = kid(p, 'pPr'), ps = val(kid(pPr, 'pStyle')), ch = chain(ps);
+    const pBase = Object.assign({}, defR, styleR(ps));
+    const jc = val(kid(pPr, 'jc')) || ch.map(x => x.jc).filter(Boolean).pop();
+    const runs = [], walk = el => [...el.childNodes].forEach(x => { if (x.localName === 'r') runs.push(x); else if (['hyperlink', 'ins', 'smartTag', 'sdt', 'sdtContent', 'fldSimple'].includes(x.localName)) walk(x); });
+    walk(p);
+    const r = [];
+    runs.forEach(run => {
+      const rp = kid(run, 'rPr'), pr = Object.assign({}, pBase, styleR(val(kid(rp, 'rStyle'))), rpr(rp));
+      let t = ''; [...run.childNodes].forEach(x => { if (x.localName === 't') t += x.textContent; else if (x.localName === 'tab') t += '\t'; else if (x.localName === 'br' || x.localName === 'cr') t += '\n'; });
+      if (!t) return;
+      const o = { t };
+      if (pr.b) o.b = 1; if (pr.i) o.i = 1; if (pr.u) o.u = pr.u === 'double' ? 'double' : 1; if (pr.s) o.s = 1;
+      if (hex6(pr.c) && pr.c.toUpperCase() !== '000000') o.c = pr.c; if (pr.hl) o.hl = pr.hl; if (hex6(pr.bg) && pr.bg.toUpperCase() !== 'FFFFFF') o.bg = pr.bg;
+      if (pr.sz && pr.sz !== base) o.z = +(pr.sz / base).toFixed(2);
+      const last = r[r.length - 1], same = last && ['b', 'i', 'u', 's', 'c', 'hl', 'bg', 'z'].every(k => last[k] === o[k]);
+      if (same) last.t += t; else r.push(o);
+    });
+    if (!r.length || !r.some(x => x.t.trim())) return;
+    const para = { r }; if (JC[jc]) para.a = JC[jc]; if (ch.some(x => /^(heading|title|subtitle)/.test(x.name))) para.h = 1;
+    out.push(para);
+  });
+  if (!out.length) throw new Error('No text found in this Word file.');
+  return { fmt: 1, p: out };
+}
+function reportData(d) {
+  const ss = [...d.sessions].sort((a, b) => a.session - b.session).slice(-8);
+  return JSON.stringify({ student: d.student.name, sessions: ss.map(s => { const st = status(s, d.progress); return { session: s.session, date: s.date, grammar: (s.grammar || []).map(g => ({ wrong: g.wrong, right: g.right, type: g.type || '' })), vocab: (s.vocab || []).map(v => v.word), pron: (s.pron || []).map(p => p.word), said: `${st.items.filter(i => st.said.has(i.id)).length}/${st.items.length}`, read: st.done.read, games: Object.fromEntries(GAMES.map(g => [g.id, st.best[g.id] === undefined ? null : `${st.best[g.id]}/${g.max(s)}`])), seals: SEALS.filter(x => st.seals.has(x.id)).map(x => x.id), readTimes: repsOf(d.progress, s.session), mine: (d.progress.filter(x => Number(x.session) === s.session && x.kind === 'say' && x.key === 'm').pop() || {}).value || null }; }), review: { answered: d.progress.filter(x => x.kind === 'rev').length, right: d.progress.filter(x => x.kind === 'rev' && x.value === 'right').length } });
+}
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the .docx reader')); document.head.appendChild(s); }); }
+async function readFile(f) {
+  if (/\.docx$/i.test(f.name)) { if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; }
+  return f.text();
+}
+
+/* ======================= EVENTS ======================= */
+const ACT = {
+  speak: b => speak(b.dataset.text),
+  close: () => closeModal(),
+  pick: b => { CUR = Number(b.dataset.n); GAME = null; REVIEW = null; SNAILMODE = false; ttsStop(); if (RT) { clearInterval(RT.iv); RT = null; } renderStudent(); },
+  tab: b => { TAB = b.dataset.tab; GAME = null; SNAILMODE = false; ttsStop(); renderStudent(); },
+  review: () => startReview(false),
+  rvany: () => startReview(true),
+  rvquit: () => { REVIEW = null; renderStudent(); },
+  rvnext: () => { REVIEW.i++; if (REVIEW.i >= REVIEW.list.length) REVIEW.over = true; $('#pane').innerHTML = reviewView(); },
+  rv: b => { const it = REVIEW.list[REVIEW.i], k = Number(b.dataset.k); if (it.opts[k] === it.right) { it.done = true; speak(it.kind === 'g' ? it.x.right : it.x.word); rvRecord(it, !it.miss.length); } else it.miss.push(k); $('#pane').innerHTML = reviewView(); },
+  rv3: () => { const it = REVIEW.list[REVIEW.i]; it.done = true; rvRecord(it, true); $('#pane').innerHTML = reviewView(); },
+  retry: b => { SAY[CUR + ':' + b.dataset.id] = { att: [], locked: 0, revealed: false, wrong: false, typed: '', heard: '', retry: true }; redrawCard(b.dataset.id); },
+  minedone: async b => { const S = sayState('m'); b.disabled = true; const v = S.typed.trim().slice(0, 500) || (MIC === false ? 'whatsapp' : 'recorded'); try { const ch = await logPart('say', 'm', v); S.retry = false; if (ch) return renderStudent(); redrawCard('m'); updateSayCount(); } catch (e) { b.disabled = false; toast(e.message); } },
+  tts: b => { const mode = b.dataset.mode; if (TTS) { const m = TTS.mode; ttsStop(); refreshRead(); if (m === mode) return; } ttsStart(mode); },
+  rfrom: b => { const r = D.readings[0]; READ.from[CUR + ':' + r.id] = b.dataset.v; ttsStop(); refreshRead(); },
+  rtstart: () => { ttsStop(); const done = Object.keys(repsOf(D.progress, sess().session)).length; RT = { n: Math.min(done + 1, 3), t0: Date.now() }; RT.iv = setInterval(() => { const e = $('#rtimer'); if (e && RT) e.textContent = fmtSec((Date.now() - RT.t0) / 1000); }, 1000); refreshRead(); },
+  rtstop: async b => { b.disabled = true; const t = RT, secs = Math.round((Date.now() - t.t0) / 1000); clearInterval(t.iv); RT = null; try { await logPart('readrep', t.n, secs); if (t.n >= 3) { await logPart('read', D.readings[0].id); toast('3 readings done! Now drop your snail 🐌'); } else toast(`Reading ${t.n} done in ${fmtSec(secs)}!`); renderStudent(); } catch (e) { RT = t; b.disabled = false; toast(e.message); } },
+  facts: () => { const n = Math.min(factCount(), FACTS.length); modal(`<h2>My facts</h2>${n ? `<ol class="factlist">${FACTS.slice(0, n).map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : '<p>Claim your first seal to unlock a fact!</p>'}<button class="big" data-act="close">Close</button>`); },
+  claim: b => claim(b.dataset.seal, b),
+  rec: b => { const id = b.dataset.id; toggleRec(b, url => {
+    if (id === 'read') { clips.read = url; $('#pane').innerHTML = readPane(status(sess(), D.progress)); return; }
+    const S = sayState(id);
+    if (S.revealed) { S.att.push(url); S.locked = S.att.length; S.wrong = false; }
+    else if (S.att.length > S.locked) S.att[S.locked] = url;
+    else S.att.push(url);
+    redrawCard(id);
+  }); },
+  play: b => playUrl(clips[b.dataset.id]),
+  playatt: b => playUrl(sayState(b.dataset.id).att[Number(b.dataset.k)]),
+  sr: b => listen(b.dataset.id, b),
+  reveal: b => { if (b.disabled) return; const S = sayState(b.dataset.id); S.revealed = true; S.locked = S.att.length; redrawCard(b.dataset.id); },
+  judge: async b => {
+    const id = b.dataset.id, S = sayState(id);
+    if (b.dataset.v === 'wrong') { S.wrong = true; return redrawCard(id); }
+    b.disabled = true;
+    try { const changed = await logPart('say', id, S.att.length || 'typed'); S.retry = false; if (changed) return renderStudent(); redrawCard(id); updateSayCount(); }
+    catch (e) { b.disabled = false; toast(e.message); }
+  },
+  said: async b => {
+    b.disabled = true;
+    try { const changed = await logPart('say', b.dataset.id, 'whatsapp'); sayState(b.dataset.id).retry = false; if (changed) return renderStudent(); redrawCard(b.dataset.id); updateSayCount(); }
+    catch (e) { b.disabled = false; toast(e.message); }
+  },
+  'demo-mic': b => { FORCE_MIC = b.dataset.v === '1'; MIC = FORCE_MIC; SR = FORCE_MIC && !!(window.SpeechRecognition || window.webkitSpeechRecognition); renderStudent(); },
+  snail: () => { SNAILMODE = !SNAILMODE; $('#pane').innerHTML = readPane(status(sess(), D.progress)); },
+  jump: () => { const s = $('#snail'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  readdone: async b => { b.disabled = true; try { await logPart('read', D.readings[0].id); renderStudent(); toast('Great reading! Part 2 done.'); } catch (e) { b.disabled = false; toast(e.message); } },
+  game: b => startGame(b.dataset.g),
+  quit: () => { GAME = null; TAB = 'games'; renderStudent(); },
+  next: () => { if (GAME.i + 1 < GAME.items.length) { GAME.i++; $('#pane').innerHTML = gameView(); } else finishGame(); },
+  rp: b => { const it = GAME.items[GAME.i], k = Number(b.dataset.k); if (it.targets.includes(k)) { it.found = true; if (!it.tries) GAME.score++; } else { it.miss.push(k); it.tries++; if (it.tries >= 2) it.found = true; } $('#pane').innerHTML = gameView(); },
+  rf: b => { const it = GAME.items[GAME.i], k = Number(b.dataset.k); if (it.fix[k] === String(it.x.right)) { it.done = true; if (!it.fmiss.length) GAME.score++; speak(it.x.right); } else it.fmiss.push(k); $('#pane').innerHTML = gameView(); },
+  bw: b => { const it = GAME.items[GAME.i], o = b.dataset.o; answer(o === it.x.word, o, it.tries === 0 ? 1 : 0); if (o === it.x.word) speak(it.x.word); },
+  sc: b => { const it = GAME.items[GAME.i], o = b.dataset.o; answer(o === it.x.st.right, o, it.tries === 0 ? 1 : 0); if (o === it.x.st.right) speak(it.x.word); },
+  st3: () => answer(true, null, 1),
+  'demo-teacher': () => { P.t = 'demo'; startTeacher(); },
+  'demo-student': () => { P.t = ''; P.s = T.cur || 'demo-student'; GAME = null; REVIEW = null; TAB = 'notes'; startStudent(); },
+  copy: async b => { const el = $('#' + b.dataset.from); el.select(); try { await navigator.clipboard.writeText(el.value); toast('Copied!'); } catch (e) { try { document.execCommand('copy'); toast('Copied!'); } catch (e2) { toast('Selected. Press Copy on your keyboard.'); } } },
+  savesession: async b => { const txt = $('#sjson').value.trim(); if (!txt) return toast('Paste the session code first.'); let d; try { d = JSON.parse(txt); checkSession(d); } catch (e) { return toast('This code is not valid: ' + e.message); } b.disabled = true; try { const r = await api('saveSession', { s: T.cur, json: d }); await loadT(); renderTeacher(); toast('Session ' + r.session + ' saved.'); } catch (e) { b.disabled = false; toast(e.message); } },
+  sample: async b => { b.disabled = true; try { await api('saveSession', { s: T.cur, json: DEMO_SESSION }); if (!T.data.allReadings.length) await api('addReading', { s: T.cur, title: DEMO_READING.title, text: md2fmt(DEMO_READING.text) }); await loadT(); renderTeacher(); toast('Sample session added.'); } catch (e) { b.disabled = false; toast(e.message); } },
+  rclear: () => { T.doc = null; $('#rprev').innerHTML = ''; $('#rtext').hidden = false; $('#rfile').value = ''; },
+  treply: b => replyModal(Number(b.dataset.n)),
+  tsend: async b => { const li = b.closest('.rrow'), note = li.querySelector('.tnote').value.trim(), id = b.dataset.id, value = JSON.stringify({ v: b.dataset.v, note }); b.disabled = true; try { await api('reply', { s: T.cur, session: T.replyN, key: id, value }); T.data.progress.push({ session: T.replyN, kind: 'reply', key: id, value }); b.textContent = (b.dataset.v === 'good' ? '👍' : '🔁') + ' Sent ✓'; } catch (e) { b.disabled = false; toast(e.message); } },
+  tsmsg: async b => { const note = $('#smsg').value.trim(), value = JSON.stringify({ v: '', note }); b.disabled = true; try { await api('reply', { s: T.cur, session: T.replyN, key: 'session', value }); T.data.progress.push({ session: T.replyN, kind: 'reply', key: 'session', value }); b.textContent = 'Sent ✓'; } catch (e) { b.disabled = false; toast(e.message); } },
+  addreading: async b => { const text = T.doc ? JSON.stringify(T.doc) : $('#rtext').value.trim(), title = $('#rtitle').value.trim() || 'Untitled'; if (!text) return toast('Paste or upload the text first.'); if (text.length > 49000) return toast('This text is too long for one reading. Split it into two parts.'); b.disabled = true; try { await api('addReading', { s: T.cur, title, text }); T.doc = null; await loadT(); renderTeacher(); toast('New text added.'); } catch (e) { b.disabled = false; toast(e.message); } },
+  rstat: async b => { b.disabled = true; try { await api('setReading', { s: T.cur, id: b.dataset.id, status: b.dataset.st }); await loadT(); renderTeacher(); } catch (e) { b.disabled = false; toast(e.message); } },
+  report: () => { T.report = reportData(T.data); renderTeacher(); }
+};
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const b = e.target.closest('[data-act]');
+  if (b) return ACT[b.dataset.act] && ACT[b.dataset.act](b, e);
+  const w = e.target.closest('.w');
+  if (!w) return;
+  if (!SNAILMODE) { if (TTS) { ttsStop(); refreshRead(); } return speak(w.textContent.replace(/[^\p{L}\p{N}'-]/gu, '')); }
+  const r = D.readings[0], i = Number(w.dataset.i);
+  api('bookmark', { s: P.s, id: r.id, index: i }).then(() => { r.bookmark = i; r.bookmarkTime = now(); SNAILMODE = false; $('#pane').innerHTML = readPane(status(sess(), D.progress)); toast('🐌 ' + SNAIL[i % SNAIL.length]); }).catch(err => toast(err.message));
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'stu') { T.cur = e.target.value; await loadT(); renderTeacher(); }
+  if ((e.target.id === 'sfile' || e.target.id === 'rfile') && e.target.files[0]) {
+    try { const f = e.target.files[0]; if (e.target.id === 'rfile' && /\.docx$/i.test(f.name)) { T.doc = await parseDocx(await f.arrayBuffer()); $('#rtext').hidden = true; if (!$('#rtitle').value) $('#rtitle').value = f.name.replace(/\.docx$/i, ''); $('#rprev').innerHTML = `<p class="hint">✓ Loaded with its formatting. This is exactly how students will see it:</p><article class="reading all">${docHTML(layoutDoc(T.doc.p), -1, [0, 1e9])}</article><div class="row"><button class="ghost" data-act="rclear">Remove this file</button></div>`; return toast('File loaded. Check the preview, then press Add new text.'); }
+      const txt = await readFile(f); if (e.target.id === 'sfile') $('#sjson').value = txt; else { $('#rtext').value = txt.trim(); if (!$('#rtitle').value) $('#rtitle').value = f.name.replace(/\.(txt|docx)$/i, ''); } toast('File loaded. Check it, then save.'); }
+    catch (err) { toast(err.message); }
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'addstu') return;
+  e.preventDefault();
+  const name = $('#newname').value.trim(); if (!name) return toast('Type a name first.');
+  try { const s = await api('addStudent', { name }); T.students.push(s); T.cur = s.id; await loadT(); renderTeacher(); toast(name + ' added.'); } catch (err) { toast(err.message); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.classList.contains('type') || !t.dataset.id) return;
+  const S = sayState(t.dataset.id); S.typed = t.value;
+  const card = t.closest('.card'), b = card.querySelector('[data-act=reveal]'), h = card.querySelector('.need');
+  if (MIC !== false) { const ok = !!(S.att.length || S.typed.trim() || S.heard); card.querySelectorAll('[data-act=reveal],[data-act=minedone]').forEach(x => x.disabled = !ok); if (h) h.hidden = ok; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+if (window.speechSynthesis) speechSynthesis.getVoices();
+
+if (NEEDS_CONFIG) fatal('Setup step missing: open config.js and paste your Google web app URL (it starts with https://script.google.com).');
+else if (P.t) startTeacher();
+else if (P.s) startStudent();
+else fatal('Please open the TSP link your teacher sent you.');
+}
+</script>
+</body>
+</html>
